@@ -12,6 +12,8 @@ const dialog = $('search-dialog');
 const searchInput = $('search-input');
 const searchResults = $('search-results');
 const quickLinks = [
+  { kind: '作品', title: 'Night Ops · T10 设计过程', words: '概念图 耳机壁挂', url: '#project-night-ops-headphone-mount' },
+  { kind: '制造', title: '打印切片对比', words: '3D 打印 PLA 填充', url: '#fabrication' },
   { kind: '作品', title: '暮光校园 · 微缩漫游', words: '地图 数字孪生 WebGL 微缩街区 3D 校园', url: '#project-campus' },
   { kind: '体验', title: '进入 3D 庭院', words: 'Three.js 工作室 游戏', url: './world.html?skipintro=1' },
   { kind: '体验', title: '校园漫游', words: '校园游戏 第一人称 步行 道路 地标', url: './city-twin/game/' },
@@ -80,7 +82,7 @@ function renderProfile(site) {
 }
 
 function projectDestination(id) {
-  if (document.getElementById('project-' + id)?.classList.contains('feature-card')) {
+  if (document.getElementById('project-' + id)) {
     return '#project-' + encodeURIComponent(id);
   }
   return '#catalog-' + encodeURIComponent(id);

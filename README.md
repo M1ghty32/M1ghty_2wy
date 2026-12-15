@@ -1,6 +1,14 @@
 # 转角的 M1ghty_2wy
 
-一座可以走进去的 3D 个人空间：暖色低多边形庭院、可进入的极客工作室、第三人称角色、统一物件交互，以及项目 / 文章 / 工具 / 素材 / 随记 / 留言的静态内容系统。
+个人网站以 T10 耳机壁挂 Night Ops 为主展品。首页可以拖动模型、切换材质颜色和线框，查看三版概念复绘，比较两组打印路径。精选作品还包括吉利学院微缩地图和可进入的 3D 工作室。
+
+## Night Ops
+
+- [作品集](https://wangweiye.top/) · [设计过程](https://wangweiye.top/#project-night-ops-headphone-mount) · [切片对比](https://wangweiye.top/#fabrication)
+- 首页使用 `assets/studio.css`、`src/studio.js` 和 `src/portfolio.js`。模型来自自有 STL，在 Blender 中计算顶点环境遮蔽后转为 GLB。三幅 AI 概念图由 gpt-image-2.6 按原项目复绘。挂放图是渲染示意。
+- 两组切片图取自 Bambu Studio 的 G-code。单层图分别按内容取景，不能用图片像素推算长度。预估时间、材料量与实体承重需分别验证。
+- Three.js 和 GLTFLoader 使用 r160，许可见 `vendor/THREE-LICENSE.txt`。Lucide 图标与 Archivo Black、Space Grotesk、IBM Plex Mono 的许可在 `assets/t10`。
+- GitHub Pages 发布 `main` 根目录，保留 `CNAME` 和 `.nojekyll`。本地运行 `npm start`，访问 `http://127.0.0.1:4173/`。公开站无需登录或构建。
 
 首页是公开作品集。访客可以浏览项目、按分类阅读文章和通过 Ctrl/⌘ K 搜索入口。首页读取公开的 data/site.json、data/projects.json 和 data/articles.json，3D 体验从 world.html 独立加载。旧的场景链接会自动转到对应面板。公开站点可部署到 GitHub Pages，管理工作台可通过 Node.js 在本地运行。
 
@@ -12,7 +20,7 @@
 - 源码：[city-twin/index.html](city-twin/index.html)（单文件，含校园数据与全部逻辑）
 - 说明：[city-twin/README.md](city-twin/README.md)
 
-**51 栋楼栋**的轮廓、层高、名称来自学校官方可视化位置服务平台；在此之上叠加供水、电力、算力、通信、地下管廊、物流六张网，支持单网聚焦、设施详情、事故演练、90 秒趋势、X-RAY 透视、日夜切换、快速视角与触屏抽屉面板。
+当前入口展示校园微缩地图，保留昼夜切换、地名和漫游入口。`city-twin/data/campus-v2.json` 含 60 条建筑记录。模型按已有地图数据构建，外观为场景化表现。以下为早期数字孪生版本存档。
 
 | 夜间校园 | 移动端监测面板 |
 | --- | --- |

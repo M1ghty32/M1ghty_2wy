@@ -286,7 +286,7 @@ const MIME_TYPES = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
   '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
   '.wasm': 'application/wasm', '.pck': 'application/octet-stream',
-  '.3mf': 'model/3mf', '.stl': 'model/stl', '.blend': 'application/octet-stream',
+  '.3mf': 'model/3mf', '.stl': 'model/stl', '.glb': 'model/gltf-binary', '.blend': 'application/octet-stream',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8'
 };
 const PUBLIC_DIRS = new Set(['assets', 'vendor', 'src', 'data', 'admin']);
