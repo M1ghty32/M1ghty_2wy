@@ -1,131 +1,88 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>吉利学院 · 暮光校园</title>
-<style>
-  :root {
-    --bg: #f5f3ed;
-    --cyan: #2f8ea9;
-    --muted: #68736f;
-    --line: rgba(85, 104, 96, .22);
-    --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
-  body { font-family: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; color: #33413b; }
-  #scene { position: fixed; inset: 0; }
-  canvas { display: block; }
-
-  .map-header {
-    position: fixed; top: 14px; left: 14px; right: 14px; z-index: 8;
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 16px;
-    padding: 10px 13px; border: 1px solid var(--line); border-radius: 13px;
-    background: rgba(250,249,245,.94); box-shadow: 0 8px 30px #2a47341c; backdrop-filter: blur(12px);
-  }
-  #head { display: grid; gap: 1px; }
-  #head b { color: #213b2e; font-size: 15px; }
-  #head span { color: #566b60; font-size: 11px; }
-  #dock { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  #dock a, #dock button {
-    min-height: 37px; display: inline-flex; align-items: center; padding: 5px 10px;
-    border: 1px solid var(--line); border-radius: 7px; background: #fffdf8;
-    color: #244a38; font: inherit; font-size: 12px; font-weight: 650; line-height: 1.25; text-decoration: none; cursor: pointer;
-  }
-  #viewpoint { max-width: 125px; padding: 8px; border-radius: 7px; border: 1px solid var(--line); background: #e4ede4; color: #204335; font: inherit; font-size: 12px; }
-  #dock a:hover, #dock button:enabled:hover { background: #e5eee3; }
-  #dock button:disabled { color: var(--muted); cursor: wait; }
-  #dock .dock-game { background: #15543f; color: white; border-color: #15543f; }
-  #dock .dock-game:hover { background: #0d4231; }
-  #dock :focus-visible { outline: 2px solid #15543f; outline-offset: 3px; }
-
-  #info {
-    position: fixed; left: 20px; bottom: 20px; z-index: 5;
-    padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
-    background: rgba(250, 249, 245, .9); backdrop-filter: blur(8px);
-    font-family: var(--mono); font-size: 9px; line-height: 1.9; color: var(--muted);
-  }
-  #info b { color: #40544a; font-weight: 500; }
-  #info i { color: #277b91; font-style: normal; }
-  .touch-hint { display: none; }
-
-  .label {
-    padding: 3px 7px; border: 1px solid rgba(115, 126, 112, .34); border-radius: 5px;
-    background: rgba(250, 249, 245, .9); color: #4a554c;
-    box-shadow: 0 1px 3px rgba(51, 60, 48, .12);
-    font-size: 10px; white-space: nowrap; letter-spacing: .02em;
-    pointer-events: none;
-  }
-  .label.water { color: #327fac; border-color: rgba(82, 155, 194, .48); }
-
-  #loading {
-    position: fixed; inset: 0; z-index: 7; display: grid; place-items: center;
-    background: #f5f3ed; transition: opacity .5s ease;
-  }
-  #loading.hide { opacity: 0; pointer-events: none; }
-  #loading .box { text-align: center; color: #4d5c50; }
-  #loading b { display: block; font-size: 13px; letter-spacing: .12em; margin-bottom: 10px; }
-  #loading i { display: block; width: 180px; height: 2px; background: rgba(86,117,99,.18); }
-  #loading i em { display: block; width: 40%; height: 100%; background: var(--cyan); animation: slide 1.2s ease-in-out infinite; }
-  @keyframes slide { 0% { transform: translateX(0); } 50% { transform: translateX(150%); } 100% { transform: translateX(0); } }
-  @media (max-width: 565px) {
-    .map-header { top: 8px; left: 8px; right: 8px; gap: 6px; padding: 8px; }
-    #dock { width: 100%; }
-    #dock a, #dock button { min-height: 35px; padding-inline: 7px; }
-    #head b { font-size: 14px; }
-    #info { left: 8px; bottom: 8px; max-width: calc(100% - 16px); }
-    .label-layer:not(.zoomed) .label:not(.landmark) { display: none; }
-  }
-  @media (pointer: coarse) {
-    .mouse-hint { display: none; }
-    .touch-hint { display: block; }
-  }
-
-.map-header { background:#192e36ee; border-color:#83a2a063; color:#ffe2af; }
-#head b { color:#ffdfab; } #head span { color:#d0dad6; }
-#info { background:#18303be8; color:#c4d1d0; border-color:#77958e; } #info b,#info i { color:#ffe0a1; }
-body:not(.show-labels) .label-layer {visibility:hidden}
-#walkpad {position:fixed;bottom:12px;right:10px;z-index:6;text-align:center;touch-action:none}
-#walkpad button {padding:12px;border-radius:7px;background:#223b43;color:white;border:1px solid #8ba39e;touch-action:none}
-#walkpad[hidden]{display:none}
-</style>
-<script type="importmap">
-{
-  "imports": {
-    "three": "./vendor/three.module.js",
-    "three/addons/": "./vendor/three-addons/"
-  }
-}
-</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#152c2e">
+  <title>吉利学院 · 三维校园导览</title>
+  <meta name="description" content="王伟业的吉利学院三维校园地图，收录 75 个地点、五处校园实拍与不同光照下的校园风景。">
+  <link rel="stylesheet" href="./street/atlas.css">
+  <link rel="icon" href="../assets/favicon.svg">
+  <link rel="preload" href="./data/atlas/places.json" as="fetch" crossorigin>
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/three-addons/"}}
+  </script>
 </head>
 <body>
-<div id="scene"></div>
-
-<header class="map-header">
-  <div id="head">
-    <b>吉利学院 · 暮光校园</b>
-    <span>校园微缩实景 · 建筑与道路据地图建模</span>
-  </div>
-  <nav id="dock" aria-label="地图操作">
-    <a href="../#explore">← 作品集</a>
-    <select id="viewpoint" aria-label="校园观景点" disabled><option value="">全景总览</option></select>
-    <button id="btn-time" type="button" disabled>☾ 夜间</button>
-    <button id="btn-reset" type="button" disabled>复位视角</button>
-    <button id="labels" aria-pressed="false">地名</button>
-    <a class="dock-game" href="./game/">校园漫游 ↗</a>
-  </nav>
-</header>
-
-<div id="info">
-  <div class="map-data">数据源 <b>map.guc.edu.cn</b> MVT 矢量瓦片</div>
-  <div>建筑 <i id="stat-b">0</i> · 道路 <i id="stat-r">0</i> · 水系 <i id="stat-w">0</i></div>
-  <div>停车区 <i id="stat-pa">0</i> · 泊位 <i id="stat-pb">0</i> · 运动面 <i id="stat-s">0</i></div>
-  <div class="mouse-hint">拖拽旋转 · 滚轮缩放 · 右键平移</div>
-  <div class="touch-hint">单指旋转 · 双指缩放和平移</div>
-</div>
-
-<div id="loading"><div class="box"><b>正在载入真实校园矢量</b><i><em></em></i></div></div>
-
-<div id="walkpad" hidden><button data-key="KeyW">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div>
-<script type="module" src="./street/campus.js"></script></body></html>
+  <main id="stage" aria-label="吉利学院三维校园">
+    <div id="scene"></div>
+    <div id="pins" aria-label="附近地标"></div>
+    <div id="loading" role="status"><span>正在载入校园</span></div>
+  </main>
+  <header>
+    <div class="brand">
+      <a class="round glass" href="../#work" aria-label="返回作品集" data-icon="arrow-left"></a>
+      <h1>吉利学院<small>GEELY UNIVERSITY</small></h1>
+    </div>
+    <nav aria-label="地图导航">
+      <button class="glass" id="search" aria-label="搜索校园地点" data-icon="search"><span>搜索地点</span></button>
+      <div class="glass" id="light" role="group" aria-label="光照">
+        <button aria-label="日光" aria-pressed="true" data-icon="sun"></button>
+        <button aria-label="黄昏" aria-pressed="false" data-icon="sunset"></button>
+        <button aria-label="夜景" aria-pressed="false" data-icon="moon"></button>
+      </div>
+      <a id="walk" href="./game/" aria-label="进入第一人称漫游" data-icon="footprints"><span>校园漫游</span></a>
+    </nav>
+  </header>
+  <aside id="controls" aria-label="视角工具">
+    <button id="north" class="glass round" aria-label="朝向正北"><span>N</span><i></i></button>
+    <div class="glass tools">
+      <button id="zoom-in" aria-label="放大" data-icon="plus"></button>
+      <button id="zoom-out" aria-label="缩小" data-icon="minus"></button>
+    </div>
+    <div class="glass tools">
+      <button id="home" aria-label="重置视角" data-icon="locate-fixed"></button>
+      <button id="orbit" aria-label="自动环绕" aria-pressed="false" data-icon="orbit"></button>
+      <button id="labels" aria-label="地名标注" aria-pressed="true" data-icon="map-pin"></button>
+      <button id="expand" aria-label="全屏" data-icon="maximize"></button>
+    </div>
+  </aside>
+  <footer>
+    <section id="current" aria-live="polite">
+      <div class="overline"><span id="count"></span><i></i><span id="kind"></span></div>
+      <div class="place"><h2 id="name">图书馆</h2>
+        <button id="photo" data-icon="camera" aria-label="查看校园实拍">实拍</button>
+      </div>
+      <div id="subtitle">University Library</div>
+    </section>
+    <nav id="film" aria-label="精选地标">
+      <button id="previous" class="round" aria-label="上一个地标" data-icon="chevron-left"></button>
+      <div id="strip"></div>
+      <button id="next" class="round" aria-label="下一个地标" data-icon="chevron-right"></button>
+    </nav>
+    <button id="overview" aria-label="全校鸟瞰"><i id="locator"></i><span data-icon="map">全校总览</span></button>
+  </footer>
+  <dialog id="directory" aria-labelledby="dir-title">
+    <div class="sheet">
+      <div class="heading"><h2 id="dir-title">校园地点</h2><button class="close round" aria-label="关闭地点列表" data-icon="x"></button></div>
+      <div id="plan"><img src="./data/atlas/map.webp" alt="吉利学院平面示意图"><div id="dots"></div></div>
+      <label class="input" data-icon="search"><input id="query" type="search" placeholder="搜索建筑、场地或道路" aria-label="地点名称"></label>
+      <div class="filters" aria-label="地点分类"></div>
+      <div id="results"></div>
+    </div>
+  </dialog>
+  <dialog id="gallery" aria-labelledby="photo-name">
+    <div class="heading"><div><small>校园实拍</small><h2 id="photo-name"></h2></div><button class="round close" aria-label="关闭实拍" data-icon="x"></button></div>
+    <img id="reference" alt="">
+    <div class="gallery-tools">
+      <button id="photo-previous" class="round" data-icon="chevron-left" aria-label="上一张实拍"></button>
+      <span id="photo-index"></span>
+      <button id="photo-next" class="round" data-icon="chevron-right" aria-label="下一张实拍"></button>
+      <button id="focus" data-icon="focus">定位建筑</button>
+    </div>
+  </dialog>
+  <div id="tip" role="tooltip" hidden></div>
+  <noscript>请开启 JavaScript 查看三维校园。<a href="./data/atlas/map.webp">查看平面图</a></noscript>
+  <script type="module" src="./street/atlas.js"></script>
+</body>
+</html>

@@ -1,13 +1,29 @@
-# 四川吉利学院 · 校园数字孪生 Demo
+# 吉利学院 · 三维校园导览
 
-基于学校官方 MVT 矢量数据、Blender 与 Godot 的校园三维演示。
+在仓库根目录执行 `npm start`，打开 <http://127.0.0.1:4173/city-twin/>。导览使用 Three.js 和 WebGL 2。设备无法创建三维场景时，页面会显示平面图，仍可搜索地点和查看实拍。
 
-- 地图总览 `/city-twin/`：官方矢量底图与校园图层
-- 校园漫游 `/city-twin/game/`：**Godot Web 版**，含第三人称与自由视角
-- 旧版漫游 `/city-twin/legacy-three/`：保留的 Three.js 版本
-- 离线引擎工程：`godot/`；程序化建模脚本：`blender/campus_final.py`
+- 导览页 `/city-twin/` 收录 75 个地点和五组地标照片。拖动旋转视角，滚轮或双指缩放，点击地标可定位。搜索框中按回车可前往首个匹配地点。
+- 漫游页 `/city-twin/game/` 使用 `street/campus.js`。用方向键或 WASD 沿道路移动，拖动环顾，手机可使用屏幕方向键。
+- `data/atlas/places.json` 保存地点和核对信息。地名后的“规划”表示规划点位。模型和光照为场景化展示。
 
-## 校园漫游操作
+## 更新模型与标注
+
+`street/atlas.js` 管理搜索、镜头和标注，`street/landscape.js` 加载模型并绘制场景。`street/height-field.js` 按屋面高度确定标注位置，遮挡时隐藏标注。原始地点坐标仍用于平面图和镜头定位。
+
+在仓库根目录使用 Node.js 22 或更高版本。替换 `city-twin/data/atlas/campus.pck` 后执行第一条命令重建 `heights.pck`，再运行测试。日常预览可以直接使用仓库中的高度图。
+
+```powershell
+node scripts/campus-heights.mjs
+node --test tests/campus-height.test.js
+```
+
+高度图为 2048 × 2048 的单字节网格，每格边长 1 米，每级高度 0.25 米。生成脚本同时采样三角形内部和边缘，以保留栏杆等细构件。更新模型时应同时核对测试中的地标样点。
+
+## 历史工程
+
+以下记录保留 Godot 离线工程和早期数字孪生版本的操作、构建与数据说明。当前网页入口见上文。
+
+### Godot 漫游操作
 
 | 操作 | 作用 |
 | --- | --- |
@@ -20,7 +36,7 @@
 | 自由视角滚轮 | 缩放全图 |
 | 自由视角 Q / E | 降低 / 升高视点 |
 
-## 当前场景内容
+### Godot 场景内容
 
 - 60 栋建筑、210 条道路、8 片水系、真实树木点位和地表矢量面
 - 墙面 / 屋顶分离，逐层逐开间窗洞与窗框、楼板线脚、阳台、入口雨棚
@@ -33,7 +49,7 @@
 - 带服装纹理与 Idle / Walk / Run 动画的骨骼人物
 - 60 栋楼碰撞、第三人称相机避障，M 键全图自由环绕、平移和缩放
 
-## 构建与运行
+### Godot 构建与运行
 
 ```powershell
 # 生成校园 GLB（需要 Blender 5.x）
@@ -42,14 +58,16 @@ blender -b --python city-twin/blender/campus_final.py
 # 打开 Godot 工程
 godot --path city-twin/godot
 
-# 导出 Web（需安装对应版本 Web 导出模板）
-$campusGame = (Resolve-Path city-twin/game).Path
+# 导出到独立目录，保留现有的 Three.js 漫游页。需安装对应版本的 Web 导出模板。
+$campusGame = (New-Item -ItemType Directory -Path city-twin/godot/export -Force).FullName
 godot --headless --path city-twin/godot --export-release Web "$campusGame/index.html"
 ```
 
-`game/` 内为可静态托管的 Godot Web 构建，使用单线程导出，无需 COOP / COEP 特殊响应头。
+`godot/export/` 用于本地导出，已在 `.gitignore` 中排除。
 
-## 数据从哪来
+## 早期数字孪生演示
+
+### 数据从哪来
 
 | 数据 | 来源 |
 | --- | --- |
@@ -60,7 +78,7 @@ godot --headless --path city-twin/godot --export-release Web "$campusGame/index.
 
 官方地图：<https://map.guc.edu.cn/#/>
 
-## 功能
+### 功能
 
 | 模块 | 说明 |
 | --- | --- |

@@ -12,15 +12,15 @@
 
 首页是公开作品集。访客可以浏览项目、按分类阅读文章和通过 Ctrl/⌘ K 搜索入口。首页读取公开的 data/site.json、data/projects.json 和 data/articles.json，3D 体验从 world.html 独立加载。旧的场景链接会自动转到对应面板。公开站点可部署到 GitHub Pages，管理工作台可通过 Node.js 在本地运行。
 
-## 配套项目：校园数字孪生 Demo
+## 吉利学院三维校园导览
 
-同一仓库下的第二个独立项目，单文件 Three.js 数字孪生演示：
+在三维校园中搜索 75 个地点，切换日光、黄昏和夜景，查看五处地标的实拍照片。也可以从导览页进入第一人称校园漫游。
 
 - 在线体验：**https://wangweiye.top/city-twin/**
-- 源码：[city-twin/index.html](city-twin/index.html)（单文件，含校园数据与全部逻辑）
+- [页面入口](city-twin/index.html) · [地点与交互](city-twin/street/atlas.js) · [场景渲染](city-twin/street/landscape.js)
 - 说明：[city-twin/README.md](city-twin/README.md)
 
-当前入口展示校园微缩地图，保留昼夜切换、地名和漫游入口。`city-twin/data/campus-v2.json` 含 60 条建筑记录。模型按已有地图数据构建，外观为场景化表现。以下为早期数字孪生版本存档。
+以下为早期数字孪生版本存档。`city-twin/data/campus-v2.json` 含 60 条建筑记录。模型按已有地图数据构建，外观为场景化表现。
 
 | 夜间校园 | 移动端监测面板 |
 | --- | --- |
