@@ -14,7 +14,8 @@ const searchResults = $('search-results');
 const quickLinks = [
   { kind: '作品', title: 'Night Ops · T10 设计过程', words: '概念图 耳机壁挂', url: '#project-night-ops-headphone-mount' },
   { kind: '制造', title: '打印切片对比', words: '3D 打印 PLA 填充', url: '#fabrication' },
-  { kind: '作品', title: '暮光校园 · 微缩漫游', words: '地图 数字孪生 WebGL 微缩街区 3D 校园', url: '#project-campus' },
+  { kind: '作品', title: '吉利学院 · 三维校园导览', words: '地图 数字孪生 WebGL 暮光校园 3D 校园', url: './city-twin/' },
+  { kind: '作品', title: 'Night Ops · 壁挂模型', words: '3D 耳机 材质 三维 线框', url: '#model-night-ops' },
   { kind: '体验', title: '进入 3D 庭院', words: 'Three.js 工作室 游戏', url: './world.html?skipintro=1' },
   { kind: '体验', title: '校园漫游', words: '校园游戏 第一人称 步行 道路 地标', url: './city-twin/game/' },
   { kind: '入口', title: '效率工具箱', words: '工具 文本 编码 JSON', url: './world.html?skipintro=1#/space/toolbox' },
@@ -93,6 +94,9 @@ function renderProjects() {
     const item = h('article', 'directory-item');
     item.id = 'catalog-' + project.id;
     item.append(h('h3', '', project.name), date(project.date), h('p', '', project.desc));
+    if (project.id === 'campus') item.append(anchor('进入校园 ↗', './city-twin/'));
+    if (project.id === 'p1') item.append(anchor('进入庭院 ↗', './world.html?skipintro=1'));
+    if (project.id === 'night-ops-headphone-mount') item.append(anchor('查看模型 ↓', '#model-night-ops'));
     if (project.image) item.append(anchor('查看图片 ↗', project.image));
     if (project.download) {
       const link = anchor('下载 3MF ↓', project.download);
@@ -153,7 +157,7 @@ function revealHash() {
     return;
   }
   if (id === 'project-directory') directory.open = true;
-  if (!/^(?:article|catalog|project)-/.test(id) && id !== 'project-directory') return;
+  if (!/^(?:article|catalog|project|model)-/.test(id) && id !== 'project-directory') return;
   if (id.startsWith('article-') && activeCategory && !document.getElementById(id)) {
     if (articles.some((article) => 'article-' + article.id === id)) {
       activeCategory = '';
@@ -170,7 +174,7 @@ function revealHash() {
 function renderSearch() {
   const words = searchInput.value.normalize('NFKC').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const entries = [...quickLinks,
-    ...projects.map((project) => ({
+    ...projects.filter(project => project.id !== 'campus').map((project) => ({
       kind: '作品', title: project.name, words: [project.ver, project.desc].join(' '),
       url: projectDestination(project.id)
     })),
@@ -212,6 +216,11 @@ $('open-search').addEventListener('click', openSearch);
 searchInput.addEventListener('input', renderSearch);
 searchInput.addEventListener('keydown', (event) => {
   if (event.isComposing) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    dialog.close();
+    return;
+  }
   const first = searchResults.querySelector('a');
   if (event.key === 'ArrowDown' && first) {
     event.preventDefault();

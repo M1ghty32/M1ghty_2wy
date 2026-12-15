@@ -15,6 +15,27 @@ function icon(name) {
 }
 all('[data-icon]').forEach(el => el.replaceWith(icon(el.dataset.icon)));
 
+const clock = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Shanghai', timeStyle:'medium'});
+function showTime() {
+  $('clock').textContent = clock.format(new Date());
+}
+showTime();
+setInterval(showTime, 1000);
+
+const navLinks = [...all('.main-nav a')];
+const sections = navLinks.map(link => document.querySelector(link.hash));
+function highlightSection() {
+  const current = sections.findLastIndex(el => el.getBoundingClientRect().top <= innerHeight * .32);
+  const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  navLinks.forEach((link, i) => {
+    if (i === (bottom ? navLinks.length - 1 : current)) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('scroll', highlightSection, {passive:true});
+window.addEventListener('resize', highlightSection);
+highlightSection();
+
 function menu(open) {
   $('mobile-menu').hidden = !open;
   $('menu').setAttribute('aria-expanded', open);
@@ -220,4 +241,8 @@ async function initModel() {
     visible = false;
   });
 }
-initModel().catch(error => console.warn('使用静态模型预览',error));
+new IntersectionObserver(([entry], observer) => {
+  if (!entry.isIntersecting) return;
+  observer.disconnect();
+  initModel().catch(error => console.warn('使用静态模型预览',error));
+}, {rootMargin:'300px'}).observe($('viewer'));

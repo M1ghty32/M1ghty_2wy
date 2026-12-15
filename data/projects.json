@@ -1,5 +1,12 @@
 [
   {
+    "id": "campus",
+    "ver": "3D · WebGL",
+    "name": "吉利学院 · 三维校园导览",
+    "desc": "在三维地图里搜索教学楼、宿舍和校园地标，切换日景、黄昏与夜景，查看建筑实景与位置。",
+    "date": "2026-12"
+  },
+  {
     "id": "night-ops-headphone-mount",
     "ver": "3D 打印 · PLA",
     "name": "M1 夜战装甲 · T10 耳机壁挂",

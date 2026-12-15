@@ -3,22 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f3f5f7">
+  <meta name="theme-color" content="#0b0c0e">
   <meta name="description" content="M1ghty_2wy 的作品集与工程笔记，涵盖 Java 后端、实时 3D、校园数字孪生和 3D 打印。">
   <meta property="og:title" content="M1ghty_2wy · 作品集与工程笔记">
   <meta property="og:description" content="浏览项目、阅读工程笔记，或走进可探索的 3D 庭院。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://wangweiye.top/">
-  <meta property="og:image" content="https://wangweiye.top/assets/t10/model.webp">
+  <meta property="og:image" content="https://wangweiye.top/assets/identity/portrait.webp">
   <link rel="canonical" href="https://wangweiye.top/">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="font" href="./assets/t10/archivo-black.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/studio.css">
+  <link rel="stylesheet" href="./assets/identity.css">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
   <title>M1ghty_2wy · 作品集与工程笔记</title>
   <script src="./src/legacy-entry.js"></script>
   <script type="module" src="./src/portfolio.js"></script>
   <script type="module" src="./src/studio.js"></script>
+  <script type="module" src="./src/identity.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -26,7 +28,7 @@
     <div class="shell topbar-inner">
       <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">M1</span><span data-profile-name>M1ghty_2wy</span><span class="sr-only">首页</span></a>
       <nav class="main-nav" aria-label="主要导航">
-        <a href="#work">作品</a><a href="#project-night-ops-headphone-mount">设计过程</a><a href="#writing">笔记</a><a href="#about">关于我</a>
+        <a href="#main" aria-current="location">首页</a><a href="#work">作品</a><a href="#writing">笔记</a><a href="#about">关于我</a>
       </nav>
       <div class="utilities">
         <button type="button" aria-haspopup="dialog" id="open-search" aria-label="站内搜索" title="站内搜索" hidden><i data-icon="search"></i></button>
@@ -34,15 +36,63 @@
         <button id="menu" aria-label="导航菜单" aria-expanded="false" aria-controls="mobile-menu"><i data-icon="menu"></i></button>
       </div>
     </div>
-    <nav id="mobile-menu" hidden aria-label="手机导航"><a href="#work">作品</a><a href="#project-night-ops-headphone-mount">设计过程</a><a href="#writing">笔记</a><a href="#about">关于我</a><a href="https://github.com/M1ghty32">GitHub</a></nav>
+    <nav id="mobile-menu" hidden aria-label="手机导航"><a href="#main">首页</a><a href="#work">作品</a><a href="#writing">笔记</a><a href="#about">关于我</a><a href="https://github.com/M1ghty32">GitHub</a></nav>
   </header>
   <main id="main">
-    <section class="hero" aria-label="Night Ops 耳机壁挂">
+    <section class="identity" aria-labelledby="name">
+      <div class="shell identity-inner">
+        <div class="greeting">
+          <p class="hello"><span aria-hidden="true" class="wave"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span>你好，我是王伟业</p>
+          <h1 id="name">WANG <br>WEIYE<span aria-hidden="true"></span></h1>
+          <p class="role">Java 后端工程师 <span>/</span> 实时 3D 交互开发者</p>
+        </div>
+        <div class="portrait">
+          <div class="hologram" id="hologram" role="img" aria-label="王伟业的三维数字肖像">
+            <img src="./assets/identity/portrait.webp" fetchpriority="high" alt="">
+          </div>
+          <button class="expression" type="button" aria-label="向数字分身打招呼" title="打个招呼" hidden></button>
+          <div class="portrait-tools" hidden>
+            <div role="group" aria-label="肖像渲染方式">
+              <button data-look="points" aria-pressed="true"><i data-icon="grid-3x3"></i>粒子</button>
+              <button data-look="metal" aria-pressed="false"><i data-icon="box"></i>实体</button>
+              <button data-look="scan" aria-pressed="false"><i data-icon="scan"></i>扫描</button>
+            </div>
+            <button type="button" id="motion" title="暂停动画" aria-label="暂停动画"><i data-icon="pause"></i></button>
+          </div>
+        </div>
+        <div class="identity-links">
+          <a class="button" href="#work">探索作品 <i data-icon="arrow-down"></i></a>
+          <a class="text-link" href="./world.html?skipintro=1">进入 3D 庭院 <i data-icon="arrow-up-right"></i></a>
+        </div>
+        <div class="local-time"><i data-icon="globe"></i> CHINA <span>UTC+8</span> <time id="clock"></time></div>
+      </div>
+    </section>
+    <section id="work" class="shell section" aria-labelledby="work-title">
+      <div class="section-heading"><h2 id="work-title">精选作品 <small>SELECTED WORKS</small></h2><a class="text-link" href="#project-directory">全部项目 <i data-icon="arrow-down"></i></a></div>
+      <div class="featured">
+        <article class="feature-card" id="project-campus">
+          <a href="./city-twin/"><div class="visual"><img src="./assets/portfolio/campus.webp" alt="吉利学院三维校园导览"><span>01</span></div><h3>吉利学院 <i data-icon="arrow-up-right"></i></h3><p>三维校园导览 / 数字孪生</p></a>
+        </article>
+        <article class="feature-card" id="project-p1">
+          <a href="./world.html?skipintro=1"><div class="visual"><img src="./assets/portfolio/studio.webp" alt="庭院中的个人工作室"><span>02</span></div><h3>庭院工作室 <i data-icon="arrow-up-right"></i></h3><p>空间漫游 / Three.js</p></a>
+        </article>
+        <a class="feature-card" href="#model-night-ops">
+          <div class="visual"><img src="./assets/t10/use.webp" alt="T10 耳机挂放示意渲染"><span>03</span></div>
+          <h3>Night Ops <i data-icon="arrow-down"></i></h3><p>工业设计 / 3D 打印</p>
+        </a>
+      </div>
+      <details id="project-directory" class="directory">
+        <summary>全部项目</summary>
+        <div id="project-list" class="directory-list"><p>正在加载项目…</p></div>
+        <noscript><a href="./data/projects.json">查看项目数据</a></noscript>
+      </details>
+    </section>
+    <section class="hero" id="model-night-ops" aria-label="Night Ops 耳机壁挂">
       <div class="shell hero-inner">
         <div class="hero-copy">
-          <p class="overline"><span class="signal"></span> FEATURED PROJECT <span class="divider"></span> VOL. 01</p>
-          <h1>NIGHT <br>OPS<span class="cuts" aria-hidden="true"><b></b><b></b><b></b></span></h1>
-          <h2>T10 无线耳机壁挂</h2>
+          <p class="overline"><span class="signal"></span> PRODUCT DESIGN <span class="divider"></span> 03</p>
+          <h2 class="product-name">NIGHT <br>OPS<span class="cuts" aria-hidden="true"><b></b><b></b><b></b></span></h2>
+          <h3>T10 无线耳机壁挂</h3>
           <p class="intro">把耳机和充电线收在同一处。<br>一体成型的弧面托座，给桌面腾出空间。</p>
           <div class="actions">
             <a class="button" href="#project-night-ops-headphone-mount">查看设计 <i data-icon="arrow-down"></i></a>
@@ -50,7 +100,7 @@
           </div>
         </div>
         <div id="viewer" class="viewer">
-          <img id="poster" alt="M1 切角背板、理线夹与耳机弧托的模型渲染" src="./assets/t10/model.webp" fetchpriority="high">
+          <img id="poster" alt="M1 切角背板、理线夹与耳机弧托的模型渲染" src="./assets/t10/model.webp" loading="lazy">
           <div id="model"></div>
           <div class="viewer-tools" hidden>
             <div class="swatches" role="group" aria-label="材质预览">
@@ -70,30 +120,9 @@
         <div class="hero-caption"><span>FDM</span><span>PLA</span><span>BAMBU LAB A1 MINI</span></div>
       </div>
     </section>
-    <section id="work" class="shell section" aria-labelledby="work-title">
-      <div class="section-heading"><h2 id="work-title">精选作品 <small>SELECTED WORKS</small></h2><a class="text-link" href="#project-directory">全部项目 <i data-icon="arrow-down"></i></a></div>
-      <div class="featured">
-        <a class="feature-card" href="#project-night-ops-headphone-mount">
-          <div class="visual"><img src="./assets/t10/use.webp" alt="T10 耳机挂放示意渲染"><span>01</span></div>
-          <h3>Night Ops <i data-icon="arrow-down"></i></h3><p>工业设计 / 3D 打印</p>
-        </a>
-        <article class="feature-card" id="project-campus">
-          <a href="./city-twin/"><div class="visual"><img src="./assets/portfolio/campus.webp" alt="吉利学院暮光微缩全景"><span>02</span></div><h3>暮光校园 <i data-icon="arrow-up-right"></i></h3><p>吉利学院 / 3D 地图</p></a>
-        </article>
-        <article class="feature-card" id="project-p1">
-          <a href="./world.html?skipintro=1"><div class="visual"><img src="./assets/portfolio/studio.webp" alt="庭院中的个人工作室"><span>03</span></div><h3>庭院工作室 <i data-icon="arrow-up-right"></i></h3><p>空间漫游 / Three.js</p></a>
-        </article>
-      </div>
-      <details id="project-directory" class="directory">
-        <summary>全部项目</summary>
-        <div id="project-list" class="directory-list"><p>正在加载项目…</p></div>
-        <noscript><a href="./data/projects.json">查看项目数据</a></noscript>
-      </details>
-    </section>
-
     <section id="project-night-ops-headphone-mount" class="case">
       <div class="shell">
-        <div class="section-heading"><h2>设计过程 <small>NIGHT OPS</small></h2><a href="#main" class="text-link">回到模型 <i data-icon="arrow-up"></i></a></div>
+        <div class="section-heading"><h2>设计过程 <small>NIGHT OPS</small></h2><a href="#model-night-ops" class="text-link">回到模型 <i data-icon="arrow-up"></i></a></div>
         <div class="spread">
           <button class="drawing" id="zoom-concept" title="放大概念图"><img id="concept" src="./assets/t10/concept-3.webp" alt="切角背板概念图" loading="lazy"><i data-icon="expand"></i></button>
           <div class="story">
@@ -134,13 +163,13 @@
       </div>
     </section>
     <section id="writing" class="shell section" aria-labelledby="writing-title">
-      <div class="section-heading"><h2 id="writing-title">工程笔记</h2><div id="article-filters" class="filters" aria-label="文章分类" hidden></div></div>
+      <div class="section-heading"><h2 id="writing-title">工程笔记 <small>FIELD NOTES</small></h2><div id="article-filters" class="filters" aria-label="文章分类" hidden></div></div>
       <div id="article-list" class="article-list" aria-busy="true"><p class="section-message">正在加载文章…</p></div>
       <noscript><a href="./data/articles.json">查看公开文章数据</a></noscript>
     </section>
 
     <section id="explore" class="shell section" aria-labelledby="explore-title">
-      <div class="section-heading"><h2 id="explore-title">在线体验</h2></div>
+      <div class="section-heading"><h2 id="explore-title">在线体验 <small>PLAYGROUND</small></h2></div>
       <div class="experience">
         <a href="./city-twin/game/"><strong>校园漫游</strong><span>第一人称道路漫游与地标定位</span><span class="experience-arrow" aria-hidden="true">↗</span></a>
         <a href="./world.html?skipintro=1#/space/toolbox"><strong>效率工具箱</strong><span>开发工具收藏和文本处理</span><span class="experience-arrow" aria-hidden="true">↗</span></a>

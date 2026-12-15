@@ -1,10 +1,16 @@
 # 转角的 M1ghty_2wy
 
-个人网站以 T10 耳机壁挂 Night Ops 为主展品。首页可以拖动模型、切换材质颜色和线框，查看三版概念复绘，比较两组打印路径。精选作品还包括吉利学院微缩地图和可进入的 3D 工作室。
+个人网站以王伟业的交互式数字肖像开场。精选作品包括[吉利学院三维校园导览](https://wangweiye.top/city-twin/)、可进入的 3D 庭院工作室与 T10 耳机壁挂 Night Ops。
+
+## 数字肖像
+
+- `src/identity.js` 使用 Three.js 渲染面部网格、动态粒子与扫描线。移动指针可改变视线和头部朝向，点击肖像可触发表情。动画可手动暂停，系统开启减少动态效果时默认暂停。
+- `assets/identity/relief.png` 保存根据单张正面参考照和仿生人形象估算的网格深度及比例偏移。`alloy.webp` 是基于文字描述生成的仿生人材质。网站不加载原始照片，也不请求摄像头权限。
+- WebGL 不可用时显示 `assets/identity/portrait.webp`。肖像滚出视口后暂停绘制，耳机壁挂模型在接近视口时加载。
 
 ## Night Ops
 
-- [作品集](https://wangweiye.top/) · [设计过程](https://wangweiye.top/#project-night-ops-headphone-mount) · [切片对比](https://wangweiye.top/#fabrication)
+- [三维模型](https://wangweiye.top/#model-night-ops) · [设计过程](https://wangweiye.top/#project-night-ops-headphone-mount) · [切片对比](https://wangweiye.top/#fabrication)
 - 首页使用 `assets/studio.css`、`src/studio.js` 和 `src/portfolio.js`。模型来自自有 STL，在 Blender 中计算顶点环境遮蔽后转为 GLB。三幅 AI 概念图由 gpt-image-2.6 按原项目复绘。挂放图是渲染示意。
 - 两组切片图取自 Bambu Studio 的 G-code。单层图分别按内容取景，不能用图片像素推算长度。预估时间、材料量与实体承重需分别验证。
 - Three.js 和 GLTFLoader 使用 r160，许可见 `vendor/THREE-LICENSE.txt`。Lucide 图标与 Archivo Black、Space Grotesk、IBM Plex Mono 的许可在 `assets/t10`。
