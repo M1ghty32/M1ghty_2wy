@@ -15,9 +15,12 @@ const quickLinks = [
   { kind: '作品', title: 'Night Ops · T10 设计过程', words: '概念图 耳机壁挂', url: '#project-night-ops-headphone-mount' },
   { kind: '制造', title: '打印切片对比', words: '3D 打印 PLA 填充', url: '#fabrication' },
   { kind: '作品', title: '吉利学院 · 三维校园导览', words: '地图 数字孪生 WebGL 暮光校园 3D 校园', url: './city-twin/' },
+  ...Array.from(document.querySelectorAll('#campus-shot [data-place]'), image => ({
+    kind: '地标', title: image.dataset.title, words: image.alt,
+    url: `./city-twin/?place=${image.dataset.place}&view=detail&light=${image.dataset.light}`,
+  })),
   { kind: '作品', title: 'Night Ops · 壁挂模型', words: '3D 耳机 材质 三维 线框', url: '#model-night-ops' },
   { kind: '体验', title: '进入 3D 庭院', words: 'Three.js 工作室 游戏', url: './world.html?skipintro=1' },
-  { kind: '体验', title: '校园漫游', words: '校园游戏 第一人称 步行 道路 地标', url: './city-twin/game/' },
   { kind: '入口', title: '效率工具箱', words: '工具 文本 编码 JSON', url: './world.html?skipintro=1#/space/toolbox' },
   { kind: '入口', title: '随记与留言板', words: '笔记 留言', url: './world.html?skipintro=1#/space/notes' },
   { kind: '入口', title: '素材库', words: '素材 书签 资源', url: './world.html?skipintro=1#/space/library' },
@@ -205,6 +208,7 @@ function renderSearch() {
 
 function openSearch() {
   if (dialog.open) return;
+  if (document.getElementById('awakening')?.open) return;
   searchInput.value = '';
   renderSearch();
   dialog.showModal();

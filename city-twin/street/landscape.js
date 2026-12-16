@@ -53,13 +53,13 @@ const shaders = {
       return mix(mix(lit.x,lit.y,f.x),mix(lit.z,lit.w,f.x),f.y);
     }
     vec3 irradiance(float sunlit,float up){
-      vec3 skylight=daylight(vec3(.543,.62,.749),vec3(.498,.491,.615),vec3(.23,.299,.443));
+      vec3 skylight=daylight(vec3(.601,.668,.781),vec3(.498,.491,.615),vec3(.23,.299,.443));
       vec3 direct=daylight(vec3(.704,.617,.448),vec3(.966,.539,.179),vec3(.076,.09,.123));
       return skylight*(.88+.12*up)+direct*sunlit;
     }
   `,
   building: `
-    uniform sampler2D grainTex, turfTex, shadeTex, baysTex;
+    uniform sampler2D grainTex, turfTex, shadeTex, baysTex, letteringTex;
     varying vec3 pos, norm;
     varying vec4 paint;
     float joint(vec2 uv, float width){
@@ -68,6 +68,22 @@ const shaders = {
       vec2 a=1.-smoothstep(width-aa*.5,width+aa*.5,g);
       a*=min(vec2(1.),vec2(width*3.)/aa);
       return max(a.x,a.y);
+    }
+    float pitchMarkings(vec2 p) {
+      vec2 q=abs(p);
+      // Match the existing 68 x 104 metre boundary in the base mesh.
+      vec2 outer=q-vec2(34.,52.);
+      float lines=min(abs(max(outer.x,outer.y)), max(q.y,outer.x));
+      lines=min(lines,abs(length(q)-9.15));
+      lines=min(lines,abs(length(outer)-1.));
+      float area=abs(max(q.x-20.16,35.5-q.y));
+      float goal=abs(max(q.x-9.16,46.5-q.y));
+      float spot=length(q-vec2(0.,41.));
+      float arc=max(abs(spot-9.15),q.y-35.5);
+      lines=min(lines,min(min(area,goal),min(arc,min(spot,length(q))-.18)));
+      lines=max(lines,max(outer.x,outer.y));
+      float aa=max(.025,.55*length(fwidth(p)));
+      return (1.-smoothstep(.095-aa,.095+aa,lines))*min(1.,.36/aa);
     }
     void main(){
       vec3 n=normalize(norm);
@@ -86,6 +102,10 @@ const shaders = {
       float sunlit=shadow(pos,n);
       float ndl=max(dot(n,sun),0.);
       vec3 light=irradiance(sunlit*ndl,n.y);
+      // Warm light reflected from the pale paving inside the teaching courts.
+      if(pos.y<24. && pos.z>305. && pos.z<465. && min(abs(pos.x-81.),abs(pos.x-276.))<20.){
+        light+=vec3(.33,.28,.21)*(1.-night)*(.95-.4*dusk)*(1.-ndl*sunlit);
+      }
       vec3 glow=vec3(0.);
       if(green){
         vec3 turf=texture2D(turfTex,uv/12.).rgb;
@@ -93,6 +113,12 @@ const shaders = {
         if(c.r>.35&&pos.y> -1.)c=mix(c,vec3(.425,.482,.264),.86);
         c=c*vec3(.905,.95,1.08)*(1.+.82*clouds)+(turf-vec3(.35,.36,.195))*.83;
         if(ground&&pos.y> -1.)c*=1.+.038*sin(uv.x*.42+uv.y*.065);
+        if(ground&&abs(pos.x+104.71)<35.&&abs(pos.z-35.58)<54.1&&abs(pos.y-.19)<.01){
+          vec2 p=pos.xz-vec2(-104.71,35.58);
+          c=mix(c,vec3(.19,.42,.25),.24);
+          c=mix(c,vec3(.97,.985,.95),pitchMarkings(p));
+          light+=vec3(.25,.28,.31)*night;
+        }
       }else if(glass){
         bool front=library&&n.z>.9&&pos.z>152.4&&pos.y>3.1;
         vec2 pane=front?(uv-vec2(130.5,3.36))/vec2(1.75,4.088):uv/vec2(1.72,3.88);
@@ -132,6 +158,28 @@ const shaders = {
         }else if(n.y>.75&&pos.y>5.&&c.r>.45){
           c*=.93-.08*joint(uv/vec2(2.1,3.8),.018);
         }
+        if(abs(n.x)>.98 && abs(abs(pos.z-390.)-86.)<1.2 &&
+           (abs(pos.x-117.19)<.025||abs(pos.x-239.81)<.025) && pos.y>15.2 && pos.y<21.9){
+          bool east=pos.x>200.;
+          float across=pos.z-(pos.z<390.?304.:476.);
+          vec2 st=vec2(.25+(east?.5:0.)+across*(east?1.:-1.)/4.8,(pos.y-15.2)/13.4);
+          float ink=texture2D(letteringTex,st).a;
+          c=mix(c,vec3(.105,.088,.084),ink);
+        }
+        if(abs(n.z)>.98 && abs(pos.z-132.04)<.02 && abs(pos.x-447.6)<.8 &&
+           pos.y>10.2 && pos.y<18.25){
+          vec2 st=vec2(.25+(pos.x-447.6)/5.9,.5+.5*(pos.y-10.2)/8.05);
+          float ink=texture2D(letteringTex,st).r;
+          c=mix(c,vec3(.99,.989,.965),ink);
+          glow+=vec3(.39,.32,.29)*ink*night;
+        }
+        if(abs(abs(pos.z-390.)-91.125)<.05&&abs(n.z)>.98&&
+           min(abs(pos.x-245.),abs(pos.x-112.))<4.7){
+          vec2 grid=fract(uv*vec2(2.7,2.9))-.5;
+          float aa=min(1.,length(fwidth(uv))*2.);
+          float hole=1.-smoothstep(.28-aa,.36+aa,abs(grid.x)+abs(grid.y));
+          c*=mix(1.-hole*.93,.8,aa);
+        }
         bool inscription=library&&pos.x>189.&&pos.x<203.&&pos.z>151.5&&pos.z<151.7&&c.r>.96;
         if(inscription)glow+=vec3(1.,.93,.78)*(.2+night*.73);
         if(ground){
@@ -146,6 +194,8 @@ const shaders = {
           glow+=vec3(1.,.668,.287)*(.23*dusk+.74*night)*exp(-.048*dot(lamps,lamps));
         }else if(pos.y>4.4&&pos.y<4.51&&pos.z>185.&&pos.z<254.&&c.r>.97){
           glow+=vec3(1.,.82,.475)*(.5*dusk+1.2*night);
+        }else if(pos.x< -50.&&pos.x> -160.&&pos.y>20.&&pos.z> -30.&&pos.z<101.&&c.r>.98){
+          glow+=vec3(.86,.94,1.)*(.43*dusk+1.1*night);
         }
       }
       vec3 result=c*light*(1.+grain.r*.18)*ao+glow;
@@ -202,24 +252,45 @@ async function unpack(name) {
   return new Response(gzip).arrayBuffer()
 }
 
-function campusGeometry(data) {
+function campusGeometry(...parts) {
   // Each corner stores a survey point (east, north, elevation), sRGB and baked visibility.
-  const count = data.byteLength / 10
-  const bytes = new DataView(data)
+  const count = parts.reduce((n,part)=>n+part.byteLength,0) / 10
   const points = new Float32Array(count * 3)
   const paint = new Uint8Array(count * 4)
-  for (let i = 0; i < count; i++) {
-    const offset = i * 10
-    points[i * 3] = bytes.getInt16(offset, true) / 24
-    points[i * 3 + 1] = bytes.getInt16(offset + 4, true) / 384
-    points[i * 3 + 2] = -bytes.getInt16(offset + 2, true) / 24
-    for (let k = 0; k < 4; k++) paint[i * 4 + k] = bytes.getUint8(offset + k + 6)
+  let i = 0
+  for(const part of parts) {
+    const bytes = new DataView(part)
+    for (let offset=0; offset<part.byteLength; offset+=10,i++) {
+      points[i * 3] = bytes.getInt16(offset, true) / 24
+      points[i * 3 + 1] = bytes.getInt16(offset + 4, true) / 384
+      points[i * 3 + 2] = -bytes.getInt16(offset + 2, true) / 24
+      for (let k = 0; k < 4; k++) paint[i * 4 + k] = bytes.getUint8(offset + k + 6)
+    }
   }
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.BufferAttribute(points, 3))
   geometry.setAttribute('pigment', new THREE.BufferAttribute(paint, 4, true))
   geometry.computeVertexNormals()
   return geometry
+}
+
+function hallLettering() {
+  const canvas=document.createElement('canvas')
+  canvas.width=384
+  canvas.height=1024
+  const ctx=canvas.getContext('2d')
+  ctx.font='bold 132px "Microsoft YaHei","PingFang SC",sans-serif'
+  ctx.textAlign='center'
+  ctx.textBaseline='middle'
+  for(const [i,title] of ['明德楼','立德楼'].entries()){
+    Array.from(title).forEach((char,row)=>ctx.fillText(char,96+i*192,600+row*164))
+  }
+  ctx.font='bold 53px "Microsoft YaHei","PingFang SC",sans-serif'
+  ctx.fillStyle='#fff'
+  Array.from('北京大学西部研究院').forEach((char,row)=>ctx.fillText(char,96,28+row*56))
+  const texture=new THREE.CanvasTexture(canvas)
+  texture.anisotropy=4
+  return texture
 }
 
 function groveGeometry(data) {
@@ -274,8 +345,9 @@ export async function buildLandscape(renderer) {
   const sun = new THREE.Vector3(), sunMatrix = new THREE.Matrix4()
   const uniforms = {sun:{value:sun}, sunMatrix:{value:sunMatrix}, dusk:{value:0}, night:{value:0}, shadowTex:{value:null}}
   const loader = new THREE.TextureLoader()
-  const [world, grove, heights] = await Promise.all([
-    unpack('campus'),unpack('grove'),unpack('heights'),
+  uniforms.letteringTex={value:hallLettering()}
+  const [world, grove, heights, details] = await Promise.all([
+    unpack('campus'),unpack('grove'),unpack('heights'),unpack('details'),
     ...['trees','grain','turf','shade','bays','sky'].map(async name => {
       const map = await loader.loadAsync(`${root}${name}.webp`)
       if (name !== 'trees' && name !== 'shade') map.wrapS = map.wrapT = THREE.RepeatWrapping
@@ -295,7 +367,7 @@ export async function buildLandscape(renderer) {
       }`,
     fragmentShader: shaders.shared+shaders.building
   })
-  const campus = new THREE.Mesh(campusGeometry(world),structures)
+  const campus = new THREE.Mesh(campusGeometry(world,details),structures)
   const trees = new THREE.Mesh(groveGeometry(grove), new THREE.ShaderMaterial({
     uniforms, side:THREE.DoubleSide, vertexShader:shaders.treeVertex,
     fragmentShader:shaders.shared+'uniform sampler2D treesTex; varying vec2 leafUV;'+shaders.treeFragment

@@ -3,7 +3,8 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 import { fieldSize as size } from '../city-twin/street/height-field.js'
 
 const atlas = new URL('../city-twin/data/atlas/',import.meta.url)
-const mesh = gunzipSync(readFileSync(new URL('campus.pck',atlas)))
+const mesh = Buffer.concat(['campus','details'].map(name =>
+  gunzipSync(readFileSync(new URL(`${name}.pck`,atlas)))))
 const heights = new Uint8Array(size*size)
 if (mesh.length%30) throw new Error('Incomplete campus triangle')
 

@@ -4,7 +4,8 @@
 
 ## 数字肖像
 
-- `src/identity.js` 使用 Three.js 渲染面部网格、动态粒子与扫描线。移动指针可改变视线和头部朝向，点击肖像可触发表情。动画可手动暂停，系统开启减少动态效果时默认暂停。
+- 首次打开首页会播放约 5.5 秒的交互开场。`src/entrance.js` 让同一张三维面孔从代码字符过渡到主页。可以点 `wink()` 或 `smile()`，随时选择“进入主页”，或从肖像工具栏重播。从目录和锚点进入或使用浏览器后退时直接显示正文。
+- `src/identity.js` 使用 Three.js 渲染面部网格，支持粒子、实体、扫描、代码四种外观。指针控制视线和局部显影，拖动可转头，点击肖像可触发表情。动效默认开启，系统选择减少动态效果时跳过开场并暂停，仍可手动播放。
 - `assets/identity/relief.png` 保存根据单张正面参考照和仿生人形象估算的网格深度及比例偏移。`alloy.webp` 是基于文字描述生成的仿生人材质。网站不加载原始照片，也不请求摄像头权限。
 - WebGL 不可用时显示 `assets/identity/portrait.webp`。肖像滚出视口后暂停绘制，耳机壁挂模型在接近视口时加载。
 
@@ -20,10 +21,11 @@
 
 ## 吉利学院三维校园导览
 
-在三维校园中搜索 75 个地点，切换日光、黄昏和夜景，查看五处地标的实拍照片。也可以从导览页进入第一人称校园漫游。
+在三维校园中搜索 75 个地点，切换日光、黄昏和夜景，查看五处地标的实拍照片。首页精选作品可滑动切换校园渲染图，点击预览进入对应近景。站内搜索也支持五处地标的名称。
 
 - 在线体验：**https://wangweiye.top/city-twin/**
 - [页面入口](city-twin/index.html) · [地点与交互](city-twin/street/atlas.js) · [场景渲染](city-twin/street/landscape.js)
+- [图书馆黄昏](https://wangweiye.top/city-twin/?place=1&view=detail&light=sunset) · [明德楼内院](https://wangweiye.top/city-twin/?place=3&view=detail) · [立德楼广场](https://wangweiye.top/city-twin/?place=4&view=detail) · [西部研究院](https://wangweiye.top/city-twin/?place=11&view=detail) · [西田径场](https://wangweiye.top/city-twin/?place=24&view=detail)
 - 说明：[city-twin/README.md](city-twin/README.md)
 
 以下为早期数字孪生版本存档。`city-twin/data/campus-v2.json` 含 60 条建筑记录。模型按已有地图数据构建，外观为场景化表现。

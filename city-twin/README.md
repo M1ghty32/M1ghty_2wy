@@ -3,16 +3,19 @@
 在仓库根目录执行 `npm start`，打开 <http://127.0.0.1:4173/city-twin/>。导览使用 Three.js 和 WebGL 2。设备无法创建三维场景时，页面会显示平面图，仍可搜索地点和查看实拍。
 
 - 导览页 `/city-twin/` 收录 75 个地点和五组地标照片。拖动旋转视角，滚轮或双指缩放，点击地标可定位。搜索框中按回车可前往首个匹配地点。
-- 漫游页 `/city-twin/game/` 使用 `street/campus.js`。用方向键或 WASD 沿道路移动，拖动环顾，手机可使用屏幕方向键。
+- 在五个精选地标之间切换时会保留近景或全景。可用 `/city-twin/?place=4&view=detail&light=sunset` 直接打开黄昏的立德楼。`place` 对应 `places.json` 中的 ID，近景支持 1、3、4、11、24，`light` 支持 `day`、`sunset`、`night`。
 - `data/atlas/places.json` 保存地点和核对信息。地名后的“规划”表示规划点位。模型和光照为场景化展示。
 
 ## 更新模型与标注
 
 `street/atlas.js` 管理搜索、镜头和标注，`street/landscape.js` 加载模型并绘制场景。`street/height-field.js` 按屋面高度确定标注位置，遮挡时隐藏标注。原始地点坐标仍用于平面图和镜头定位。
 
-在仓库根目录使用 Node.js 22 或更高版本。替换 `city-twin/data/atlas/campus.pck` 后执行第一条命令重建 `heights.pck`，再运行测试。日常预览可以直接使用仓库中的高度图。
+`scripts/campus-details.mjs` 依据现场照片和已有楼体轮廓补充窗屏、柱廊、连廊、看台支架和球场设施。构件尺寸和间距按照片估算，模型用于导览。私有照片不参与网站构建。`details.pck` 和原有 `campus.pck` 使用相同的局部坐标及顶点编码，合并渲染、拾取和计算遮挡。
+
+在仓库根目录使用 Node.js 22 或更高版本。更新基础网格或细节脚本后，先核对新增构件与原楼体的位置，再按顺序生成 `details.pck`、`heights.pck` 并运行测试。日常预览可直接使用仓库中的文件。
 
 ```powershell
+node scripts/campus-details.mjs
 node scripts/campus-heights.mjs
 node --test tests/campus-height.test.js
 ```
@@ -104,7 +107,6 @@ godot --headless --path city-twin/godot --export-release Web "$campusGame/index.
 官方二维地图使用的是一套 MVT 矢量瓦片：`/cmgis-server/map/v3/data/mvt/outdoor/1/{z}/{x}/{y}.mvt`。瓦片里包含真实的建筑轮廓、道路中心线、水系与树木点位，且带 `name` / `height` / `building` 属性。
 
 当前主页：<https://wangweiye.top/city-twin/>
-游戏模式：<https://wangweiye.top/city-twin/game/>
 
 - 数据：`data/campus-v2.json`，60 栋建筑 / 210 条道路 / 8 片水系 / 72 个树木点位 / 479 个停车点 / 1,112 个运动区矢量面
 - 场景：参考官方浅色二维总览，以矢量坐标绘制草地、湖面、灰色分级路网、步行路径、建筑和运动场；建筑多环保留内院，运动场与停车点由矢量设施数据生成

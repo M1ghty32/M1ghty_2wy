@@ -18,12 +18,34 @@
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
   <title>M1ghty_2wy · 作品集与工程笔记</title>
   <script src="./src/legacy-entry.js"></script>
+  <script type="module" src="./src/entrance.js"></script>
   <script type="module" src="./src/portfolio.js"></script>
   <script type="module" src="./src/studio.js"></script>
   <script type="module" src="./src/identity.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
+  <dialog id="awakening" aria-label="王伟业的数字分身" autofocus>
+    <div class="boot-back"></div>
+    <div id="boot-stage"></div>
+    <div class="boot-ui">
+      <div class="boot-top">
+        <div class="brand"><span class="brand-mark">M1</span> M1ghty_2wy</div>
+        <button id="skip-boot" type="button">进入主页 <i data-icon="arrow-right"></i></button>
+      </div>
+      <div class="boot-console">
+        <div class="boot-source" aria-hidden="true">
+          <div><b>01</b><em>const</em> weiye = <em>new</em> <strong>Android</strong>()</div>
+          <div><b>02</b>weiye.<strong id="boot-method">awake</strong>(<span id="boot-args"></span>)<i></i></div>
+        </div>
+        <div class="boot-actions" role="group" aria-label="触发表情">
+          <button type="button" data-cue="wink" aria-label="让分身眨眼" title="眨眼"><i data-icon="play"></i>wink()</button>
+          <button type="button" data-cue="smile" aria-label="让分身微笑" title="微笑"><i data-icon="play"></i>smile()</button>
+        </div>
+      </div>
+      <div id="boot-progress"></div>
+    </div>
+  </dialog>
   <header class="topbar">
     <div class="shell topbar-inner">
       <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">M1</span><span data-profile-name>M1ghty_2wy</span><span class="sr-only">首页</span></a>
@@ -43,26 +65,28 @@
       <div class="shell identity-inner">
         <div class="greeting">
           <p class="hello"><span aria-hidden="true" class="wave"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span>你好，我是王伟业</p>
-          <h1 id="name">WANG <br>WEIYE<span aria-hidden="true"></span></h1>
+          <h1 id="name"><b>WANG</b> <br><b>WEIYE<span aria-hidden="true"></span></b></h1>
           <p class="role">Java 后端工程师 <span>/</span> 实时 3D 交互开发者</p>
         </div>
         <div class="portrait">
           <div class="hologram" id="hologram" role="img" aria-label="王伟业的三维数字肖像">
             <img src="./assets/identity/portrait.webp" fetchpriority="high" alt="">
           </div>
-          <button class="expression" type="button" aria-label="向数字分身打招呼" title="打个招呼" hidden></button>
+          <button class="expression" type="button" aria-label="向数字分身打招呼，也可水平拖动转头" title="打个招呼，或左右拖动" hidden></button>
           <div class="portrait-tools" hidden>
             <div role="group" aria-label="肖像渲染方式">
               <button data-look="points" aria-pressed="true"><i data-icon="grid-3x3"></i>粒子</button>
               <button data-look="metal" aria-pressed="false"><i data-icon="box"></i>实体</button>
               <button data-look="scan" aria-pressed="false"><i data-icon="scan"></i>扫描</button>
+              <button data-look="code" aria-pressed="false"><i data-icon="code-xml"></i>代码</button>
             </div>
             <button type="button" id="motion" title="暂停动画" aria-label="暂停动画"><i data-icon="pause"></i></button>
+            <button type="button" id="replay" title="重播开场" aria-label="重播开场"><i data-icon="rotate-ccw"></i></button>
           </div>
         </div>
         <div class="identity-links">
           <a class="button" href="#work">探索作品 <i data-icon="arrow-down"></i></a>
-          <a class="text-link" href="./world.html?skipintro=1">进入 3D 庭院 <i data-icon="arrow-up-right"></i></a>
+          <a class="text-link" href="./city-twin/">三维校园导览 <i data-icon="arrow-up-right"></i></a>
         </div>
         <div class="local-time"><i data-icon="globe"></i> CHINA <span>UTC+8</span> <time id="clock"></time></div>
       </div>
@@ -70,8 +94,24 @@
     <section id="work" class="shell section" aria-labelledby="work-title">
       <div class="section-heading"><h2 id="work-title">精选作品 <small>SELECTED WORKS</small></h2><a class="text-link" href="#project-directory">全部项目 <i data-icon="arrow-down"></i></a></div>
       <div class="featured">
-        <article class="feature-card" id="project-campus">
-          <a href="./city-twin/"><div class="visual"><img src="./assets/portfolio/campus.webp" alt="吉利学院三维校园导览"><span>01</span></div><h3>吉利学院 <i data-icon="arrow-up-right"></i></h3><p>三维校园导览 / 数字孪生</p></a>
+        <article id="project-campus" aria-label="吉利学院三维校园导览">
+          <div class="campus-frame">
+            <a id="campus-shot" href="./city-twin/?place=1&amp;view=detail&amp;light=sunset" draggable="false">
+              <img class="current" src="./assets/portfolio/campus.webp" data-place="1" data-light="sunset" data-title="图书馆" alt="黄昏下的倾斜幕墙与铜色回纹" loading="lazy" draggable="false">
+              <img src="./assets/portfolio/campus-3.webp" data-place="3" data-light="day" data-title="明德楼" alt="内院的窗带与首层柱廊" loading="lazy" fetchpriority="low" draggable="false" aria-hidden="true">
+              <img src="./assets/portfolio/campus-4.webp" data-place="4" data-light="day" data-title="立德楼" alt="广场一侧的斜纹窗屏与石阶" loading="lazy" fetchpriority="low" draggable="false" aria-hidden="true">
+              <img src="./assets/portfolio/campus-11.webp" data-place="11" data-light="sunset" data-title="西部研究院" alt="暮色中的红陶色立面与格栅连廊" loading="lazy" fetchpriority="low" draggable="false" aria-hidden="true">
+              <img src="./assets/portfolio/campus-24.webp" data-place="24" data-light="day" data-title="西田径场" alt="西看台的白色膜顶与球场" loading="lazy" fetchpriority="low" draggable="false" aria-hidden="true">
+              <span class="campus-label"><i data-icon="focus"></i><span id="campus-place" aria-live="polite">图书馆</span></span>
+            </a>
+            <span class="project-number">01</span>
+            <div class="campus-controls" role="group" aria-label="校园近景" hidden>
+              <span id="campus-count" aria-hidden="true">01 / 05</span>
+              <button id="campus-prev" type="button" title="上一个地标" aria-label="上一个地标"><i data-icon="arrow-left"></i></button>
+              <button id="campus-next" type="button" title="下一个地标" aria-label="下一个地标"><i data-icon="arrow-right"></i></button>
+            </div>
+          </div>
+          <a class="campus-title" href="./city-twin/"><h3>吉利学院 <i data-icon="arrow-up-right"></i></h3><p>三维校园导览 / 数字孪生</p></a>
         </article>
         <article class="feature-card" id="project-p1">
           <a href="./world.html?skipintro=1"><div class="visual"><img src="./assets/portfolio/studio.webp" alt="庭院中的个人工作室"><span>02</span></div><h3>庭院工作室 <i data-icon="arrow-up-right"></i></h3><p>空间漫游 / Three.js</p></a>
@@ -171,7 +211,7 @@
     <section id="explore" class="shell section" aria-labelledby="explore-title">
       <div class="section-heading"><h2 id="explore-title">在线体验 <small>PLAYGROUND</small></h2></div>
       <div class="experience">
-        <a href="./city-twin/game/"><strong>校园漫游</strong><span>第一人称道路漫游与地标定位</span><span class="experience-arrow" aria-hidden="true">↗</span></a>
+        <a href="./city-twin/"><strong>三维校园导览</strong><span>吉利学院 · 地点搜索与实拍对照</span><span class="experience-arrow" aria-hidden="true">↗</span></a>
         <a href="./world.html?skipintro=1#/space/toolbox"><strong>效率工具箱</strong><span>开发工具收藏和文本处理</span><span class="experience-arrow" aria-hidden="true">↗</span></a>
         <a href="./world.html?skipintro=1#/space/notes"><strong>随记与留言板</strong><span>浏览随记，写下本机留言</span><span class="experience-arrow" aria-hidden="true">↗</span></a>
       </div>

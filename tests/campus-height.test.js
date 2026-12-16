@@ -10,12 +10,22 @@ const field = createHeightField(gunzipSync(read('heights.pck')))
 const place = name => places.find(p => p.name===name)
 
 test('the grid uses the same east and south axes as the campus model', () => {
-  assert.equal(field.surface(177,107),37)
+  assert.equal(field.surface(177,107),37.25)
   assert.equal(field.surface(154,64),39)
   assert.equal(field.surface(189.4,217.1),.25)
   assert.equal(field.surface(1024,0),0)
   assert.equal(field.surface(0,-1025),0)
   assert.throws(() => createHeightField(new ArrayBuffer(0)),/height field/)
+})
+
+test('detail mesh contributes to the same height grid as the base buildings', () => {
+  // Floodlights and crossbars are narrow enough to miss a cell-centre sample.
+  for (const x of [-157,-54]) {
+    for (const z of [-27,98]) assert.equal(field.surface(x,z),22.75)
+  }
+  for (const z of [-17,87]) assert.equal(field.surface(-105,z),2.75)
+  assert.equal(field.surface(-105,36),.25)
+  assert.equal(field.surface(376,132),19)
 })
 
 test('courtyard labels move onto roofs without moving the directory or ground locations', () => {

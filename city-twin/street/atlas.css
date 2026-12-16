@@ -35,9 +35,10 @@ h1{font-size:26px;line-height:1.22;font-weight:700;color:#132e34;text-shadow:0 1
 h1 small{display:block;font:700 11px Space,Arial,sans-serif;margin-top:3px}
 body:is([data-time="1"],[data-time="2"],.overhead,.moving) h1{color:white;text-shadow:0 1px 10px #0b2529a8}
 header nav{gap:12px;font-weight:600;font-size:13px}
-#search,#walk,#light{height:var(--unit);border-radius:32px}
-#search,#walk{gap:9px;padding:0 18px}
-#walk{background:var(--ink);box-shadow:var(--shadow)}
+#search,#light,#detail{height:var(--unit);border-radius:32px}
+#search,#detail{gap:9px;padding:0 18px}
+#detail{background:var(--ink);box-shadow:var(--shadow)}
+#detail[aria-pressed=true],#detail:hover{background:var(--jade)}
 #light{display:flex;padding:4px;gap:3px}
 #light button{width:34px;height:34px;border-radius:50%}
 #light [aria-pressed=true]{color:white;background:var(--jade)}
@@ -128,7 +129,6 @@ noscript{position:fixed;top:30%;left:12px;color:var(--ink);background:white;padd
   .slide:hover img{transform:scale(1.1)}
   .glass:is(a,button):hover,.glass button:not([aria-pressed=true]):hover{background:#ecfaf1}
   .pin:hover,#film .round:hover,#photo:hover,.gallery-tools button:hover,.close:hover{background:white;color:var(--ink)}
-  #walk:hover{background:var(--jade)}
   .row:hover,.filters button:hover{background:#e7f1eb}
 }
 @media(max-width:1200px){
@@ -153,8 +153,8 @@ noscript{position:fixed;top:30%;left:12px;color:var(--ink);background:white;padd
   h1{font-size:22px} h1 small{font-size:9px}
   .brand{gap:10px}
   header nav{gap:8px}
-  #search,#walk{width:var(--unit);padding:0}
-  #search span,#walk span{display:none}
+  #search,#detail{width:var(--unit);padding:0}
+  #search span,#detail span{display:none}
   #light{padding:3px;gap:1px}
   #light button{width:32px;height:32px}
   #light svg,header svg{width:17px;height:17px}

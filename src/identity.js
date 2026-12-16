@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { closeEntrance, connectEntrance, cueEntrance, entranceFrame } from './entrance.js';
 
 const frame = document.getElementById('hologram');
 const panel = document.querySelector('.portrait-tools');
@@ -6,6 +7,23 @@ const greeting = document.querySelector('.expression');
 const motion = document.getElementById('motion');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const asset = name => new URL(`../assets/identity/${name}`, import.meta.url).href;
+
+// One atlas for the characters on the face and the fragments drifting off it.
+function glyphTexture() {
+  const atlas = document.createElement('canvas');
+  atlas.width = 32*16;
+  atlas.height = 48;
+  const ctx = atlas.getContext('2d');
+  ctx.fillStyle = 'white';
+  ctx.font = 'bold 39px Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  Array.from('.:+-=~/<>01{}W#@').forEach((char,i) => ctx.fillText(char,16+i*32,24));
+  const texture = new T.CanvasTexture(atlas);
+  texture.minFilter = T.LinearFilter;
+  texture.generateMipmaps = false;
+  return texture;
+}
 
 // The registered relief stores depth in R, and the custom facial proportions in GB.
 async function buildHead() {
@@ -57,7 +75,7 @@ const headVertex = `
   attribute vec4 expression;
   attribute vec3 eyelid;
   uniform vec2 gaze, blink, turn;
-  uniform float smile, lift;
+  uniform float smile, lift, speech;
   varying vec2 st;
   varying vec3 surface, n;
   void main() {
@@ -70,6 +88,8 @@ const headVertex = `
     p.x += expression.x * 1.55 * smile;
     p.y += (expression.y * 2.55 + expression.z * 1.25) * smile + expression.w * lift;
     p.z += (expression.z * 1.3 - expression.y * 1.2) * smile;
+    vec2 chin = (p.xy-vec2(0.,-37.))/vec2(13.,8.);
+    p.y -= speech * exp(-dot(chin,chin)) * 1.5;
     float neck = smoothstep(-85., -34., p.y);
     float yaw = turn.x * neck;
     float pitch = turn.y * neck;
@@ -78,17 +98,25 @@ const headVertex = `
     p.yz = mat2(cos(pitch),-sin(pitch),sin(pitch),cos(pitch)) * p.yz;
     n = normal;
     n.xz = mat2(cos(yaw),-sin(yaw),sin(yaw),cos(yaw)) * n.xz;
+    n.yz = mat2(cos(pitch),-sin(pitch),sin(pitch),cos(pitch)) * n.yz;
     surface = p;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.);
   }
 `;
 
 const headFragment = `
-  uniform sampler2D alloy;
-  uniform float clock, pulse;
+  uniform sampler2D alloy, glyphs;
+  uniform float clock, pulse, code, opening, density;
+  uniform vec2 gaze, blink;
+  uniform vec3 cursor;
   uniform vec3 mode;
   varying vec2 st;
   varying vec3 surface, n;
+  float hash(vec2 p) {
+    vec3 a = fract(p.xyx * vec3(.1031,.103,.0973));
+    a += dot(a,a.yzx+33.33);
+    return fract((a.x+a.y)*a.z);
+  }
   void main() {
     vec3 pigment = texture2D(alloy, st).rgb;
     float gray = dot(pigment, vec3(.28,.56,.16));
@@ -100,7 +128,11 @@ const headFragment = `
     vec3 steel = vec3(.89,.945,1.);
     vec3 base = mix(gray * steel, pigment, .50);
     base += max(pigment.r - pigment.b,0.) * warm * 1.28;
-    base += metal * (.13*rim + .13*pow(max(0.,dot(n,normalize(vec3(-.37,.4,.87)))),21.)) * steel;
+    vec3 key = normalize(vec3(-.37+.42*gaze.x,.4+.24*gaze.y,.87));
+    float specular = pow(max(0.,dot(normalize(n),key)),21.);
+    base += metal * (.13*rim + .16*specular) * steel;
+    float sheen = exp(-.085*abs(surface.x - surface.y*.28 - 43.*gaze.x));
+    base += warm * (.13*sheen*metal) * (rim+.18);
     float scan = abs(surface.y - (68.-mod(clock*35.+50.,155.)));
     float wave = abs(length(surface.xy)-pulse*94.);
     vec2 cell = vec2(st.x*192., st.y*210.);
@@ -115,6 +147,32 @@ const headFragment = `
     vec3 wire = gray * steel * stripes + warm * (exp(-.21*scan)*.52+exp(-1.6*scan)) * metal;
     lights = mix(lights,wire,mode.z);
     lights += (mode.y * .11 * rim + exp(-.46*wave)*.32) * metal * warm;
+    float focus = length(surface.xy-cursor.xy);
+    float lens = cursor.z*(1.-smoothstep(6.,20.,focus));
+    float ray = 1.-smoothstep(.0,.7,abs(focus-13.));
+    float band = surface.y - mix(-102.,85.,code);
+    if (code>.001 || lens>.0 || opening>.001) {
+      vec2 grid = st*vec2(107.,84.)*density;
+      float id = hash(floor(grid)+floor(clock*4.)*.013);
+      float front = band + id*6. + 3.*sin(surface.x*.16+clock*2.);
+      float type = 1.-smoothstep(-5.,5.,front);
+      type = mix(type,1.-type,lens*.92);
+      float token = floor(clamp(gray*13. + id*4.,0.,15.));
+      vec2 letter = vec2((token+fract(grid.x))/16.,fract(grid.y));
+      float ink = texture2D(glyphs,letter).a;
+      vec3 tint = mix(vec3(.63,.86,1.),warm,step(.9,id));
+      vec3 encoded = tint * (gray*.25+ink*(.21+gray*2.25));
+      encoded += base*.26 + warm*ink*rim*.4;
+      lights = mix(lights,encoded,type);
+      lights += (exp(-.31*abs(front))*1.22*opening + cursor.z*ray*.32)*warm*metal;
+    }
+    // Keep the iris light registered to the moving eyelids.
+    vec2 eye = (st-vec2(st.x<.5?.392:.611,.600))*vec2(139.,152.);
+    float openEye = 1.-(st.x<.5?blink.x:blink.y);
+    float iris = exp(-dot(eye,eye)*.48);
+    lights += openEye*iris*warm*(.32+.24*opening+.17*cos(clock*2.6));
+    vec2 glint = eye-vec2(-.44,.32)+gaze*.43;
+    lights += steel*openEye*exp(-dot(glint,glint)*11.)*.83;
     float cut = smoothstep(.0,.075,st.y) * smoothstep(0.,.035,1.-st.y);
     gl_FragColor = vec4(lights, fade * cut * (1.-.4*cover*edge) * smoothstep(.001,.082,gray));
   }
@@ -142,11 +200,13 @@ function makeCloud(mesh, uniforms) {
     uniforms, transparent:true, depthWrite:false, depthTest:false, blending:T.AdditiveBlending,
     vertexShader:`
       uniform sampler2D alloy;
-      uniform vec2 turn;
-      uniform float clock, size, pulse;
+      uniform vec2 turn, gaze;
+      uniform float clock, size, pulse, opening, code;
+      uniform vec3 cursor;
       uniform vec3 mode;
       attribute vec3 randoms;
       varying vec4 tint;
+      varying float token;
       void main() {
         vec3 p = position;
         float edge = smoothstep(10.,36.,abs(p.x));
@@ -155,21 +215,34 @@ function makeCloud(mesh, uniforms) {
         float burst = exp(-.085*abs(length(p.xy)-pulse*94.));
         float spread = drift*(.1+.9*mode.x+mode.z*.28) + burst * .31;
         p.xy += turn * (p.z + 17.) * smoothstep(-85., -34., p.y);
+        float glyph = step(.927,randoms.z)*max(opening,code);
+        float launch = code*(.38+.62*opening);
+        p.x += sign(p.x)*drift*launch*(42.+98.*randoms.y);
+        p.y += launch*drift*(randoms.x-.5)*93.;
         p.x += sign(p.x)*spread*(p.x>0.?43.:30.);
         p.y += spread*(29.*randoms.y-9.) + sin(4.*randoms.z + clock)*t*2.;
+        p.xy += gaze*drift*vec2(12.,9.);
+        vec2 away = p.xy-cursor.xy;
+        p.xy += cursor.z*away*exp(-dot(away,away)/340.)*2.8*randoms.z;
         p.z += randoms.y*32.;
         float brightness = texture2D(alloy,uv).r;
         float spark = step(.83, randoms.z) * smoothstep(-20.,30.,p.x);
         vec3 color = mix(vec3(.82,.9,1.),vec3(1.,.22,.025),spark);
         float alpha = (brightness+.08) * sin(t*3.14159) * (.11+mode.x*1.12+burst);
+        alpha += (glyph*.57+launch*.21)*sin(t*3.14159);
+        alpha *= 1.-smoothstep(48.,68.,p.y);
         tint = vec4(color,alpha * (.1+.9*edge)*smoothstep(-81.,-58.,p.y));
+        token = glyph>.1 ? floor(16.*randoms.x) : -1.;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.);
-        gl_PointSize = max(1.,size * (.22+.48*randoms.y*randoms.y+spark*.1));
+        gl_PointSize = max(1.,size * (.22+.48*randoms.y*randoms.y+spark*.1+glyph*2.25));
       }`,
     fragmentShader:`
+      uniform sampler2D glyphs;
+      varying float token;
       varying vec4 tint;
       void main() {
         float a = 1.-smoothstep(.12,.5,length(gl_PointCoord-.5));
+        if(token>=0.) a = texture2D(glyphs,vec2((token+gl_PointCoord.x)/16.,1.-gl_PointCoord.y)).a;
         gl_FragColor=vec4(tint.rgb,tint.a*a);
       }`
   }));
@@ -208,6 +281,8 @@ async function start() {
   camera.position.z = 250;
   const uniforms = {
     alloy:{value:texture}, turn:{value:new T.Vector2(-.09,.01)}, gaze:{value:new T.Vector2()},
+    glyphs:{value:glyphTexture()}, opening:{value:0}, code:{value:0}, density:{value:1},
+    cursor:{value:new T.Vector3(0,0,0)}, speech:{value:0},
     blink:{value:new T.Vector2()}, smile:{value:0}, lift:{value:0}, pulse:{value:5},
     clock:{value:0}, size:{value:0}, mode:{value:new T.Vector3(1,0,0)}
   };
@@ -220,15 +295,23 @@ async function start() {
   const dial = makeDial();
   scene.add(surface,fragments,dial);
   frame.append(canvas);
+  const identity = document.querySelector('.identity');
   const pointer = new T.Vector2();
+  const probe = new T.Vector3();
   const target = new T.Vector2();
+  const turn = new T.Vector2();
   const look = new T.Vector3(1,0,0);
+  let codeMode = false, codeAmount = 0;
   let active = true, paused = reduced.matches, lost = false, raf = 0;
-  let time = 0, last = 0, nextBlink = 2.8, hello = -20, lastMove = -20;
-  let stillSmile = false;
+  let time = 0, last = 0, nextBlink = 2.8, hello = -20, wink = -20, lastMove = -20;
+  let stillSmile = false, drag, dragged = false;
 
   function requestFrame() {
     if (!raf && active && !document.hidden && !lost) raf = requestAnimationFrame(draw);
+  }
+  function updatePlayback() {
+    identity.classList.toggle('playing', !paused && active && !document.hidden && !lost);
+    requestFrame();
   }
   function draw(now) {
     raf = 0;
@@ -240,26 +323,43 @@ async function start() {
     const dt = paused ? 0 : Math.min(.06, (now-last)/1000);
     time += dt;
     last = now;
+    const boot = entranceFrame(now,uniforms.gaze.value);
+    const opening = boot ? 1-boot.ease : 0;
+    uniforms.opening.value = opening;
+    codeAmount = T.MathUtils.lerp(codeAmount, Number(codeMode), paused ? 1 : 1-Math.exp(-8*dt));
+    uniforms.code.value = boot
+      ? opening*(1-T.MathUtils.smoothstep(boot.elapsed,1.32,3.28)) + boot.ease*codeAmount
+      : codeAmount;
     if (time-nextBlink > .25) nextBlink = time + 2.5 + Math.random()*3.3;
     const pulse = time-hello;
     const wave = (t,width) => Math.exp(-((t/width)**2));
-    const smile = stillSmile ? 1 : T.MathUtils.smoothstep(pulse,0,.32) * (1-T.MathUtils.smoothstep(pulse,1.1,2.15));
+    const idle = .42*wave(Math.sin(time*.47-.8),.36);
+    const smile = stillSmile ? 1 : Math.max(idle,T.MathUtils.smoothstep(pulse,0,.32) * (1-T.MathUtils.smoothstep(pulse,1.1,2.15)));
     const blink = wave(time-nextBlink,.077);
-    uniforms.blink.value.set(Math.max(blink,wave(pulse-.25,.135)), blink);
+    uniforms.blink.value.set(Math.max(blink,wave(time-wink-.25,.138)), blink);
+    uniforms.speech.value = boot?.revealed ? opening*(.51+.37*Math.sin(time*17)+.12*Math.sin(time*32)) : 0;
     uniforms.pulse.value = pulse;
     uniforms.smile.value = smile;
     uniforms.lift.value = smile * 1.1 + .34*Math.sin(time*1.24) + .55*wave(pulse-.21,.21);
     const tracking = 1 - T.MathUtils.smoothstep(time - lastMove,2,4);
-    target.set(-.18 + Math.sin(time*.86)*.19,.16*Math.sin(time*.67)).lerp(pointer,tracking);
-    uniforms.gaze.value.lerp(target, 1-Math.exp(-16*dt));
-    target.set(target.x*.21-.065, target.y*.11 + .01 - .07*wave(pulse-.22,.17));
-    uniforms.turn.value.lerp(target,1-Math.exp(-5.7*dt));
+    const sweep = boot ? Math.sin(boot.elapsed*1.55-1.2)*opening : 0;
+    target.set(-.1 + Math.sin(time*.86)*.35 + .62*sweep,.21*Math.sin(time*1.2)).lerp(pointer,tracking);
+    probe.z = tracking * (1-T.MathUtils.smoothstep(time-lastMove,.4,1.3));
+    uniforms.cursor.value.lerp(probe,1-Math.exp(-12*dt));
+    if (drag && dragged) {
+      uniforms.turn.value.lerp(turn, paused ? 1 : 1-Math.exp(-18*dt));
+      uniforms.gaze.value.lerp(target.set(turn.x*1.6,turn.y*2.4),paused ? 1 : 1-Math.exp(-14*dt));
+    } else {
+      uniforms.gaze.value.lerp(target, 1-Math.exp(-16*dt));
+      target.set(target.x*.26-.04, target.y*.15 + .01 - .10*wave(pulse-.25,.19));
+      uniforms.turn.value.lerp(target,1-Math.exp(-5.7*dt));
+    }
     uniforms.mode.value.lerp(look,paused ? 1 : 1-Math.exp(-10*dt));
     uniforms.clock.value = time;
-    dial.rotation.z = uniforms.turn.value.y * 1.45 + .065*Math.sin(time*.47);
+    dial.rotation.z = uniforms.turn.value.y * 1.45 + .065*Math.sin(time*.47) + .35*uniforms.code.value;
     dial.position.x = uniforms.turn.value.x * -8;
-    scene.position.y = .69*Math.sin(time*1.68);
-    scene.rotation.z = .012*Math.sin(time*.76) + .036*smile;
+    scene.position.y = .94*Math.sin(time*1.68);
+    scene.rotation.z = .024*Math.sin(time*.76) + .05*smile;
     renderer.render(scene,camera);
     if (!paused) requestFrame();
   }
@@ -270,6 +370,7 @@ async function start() {
     renderer.setPixelRatio(ratio);
     renderer.setSize(w,h,false);
     uniforms.size.value = h*ratio/166;
+    uniforms.density.value = T.MathUtils.clamp(h/870,.55,1.12);
     camera.left = -83*w/h;
     camera.right = -camera.left;
     camera.updateProjectionMatrix();
@@ -278,7 +379,10 @@ async function start() {
   function setMotion(stop) {
     paused = stop;
     if (stop) {
+      drag = null;
       hello = -20;
+      wink = -20;
+      uniforms.cursor.value.z = 0;
       nextBlink = time+3;
       uniforms.turn.value.set(-.09,.01);
       uniforms.gaze.value.set(-.18,0);
@@ -288,41 +392,88 @@ async function start() {
     motion.title = stop ? '播放动画' : '暂停动画';
     motion.setAttribute('aria-label',motion.title);
     motion.querySelector('use').setAttribute('href',`./assets/t10/icons.svg#${stop?'play':'pause'}`);
-    requestFrame();
+    updatePlayback();
   }
   motion.addEventListener('click', () => setMotion(!paused));
   reduced.addEventListener('change', () => setMotion(reduced.matches));
+  function express(method) {
+    if (method !== 'wink') hello = time;
+    if (method !== 'smile') wink = time;
+    nextBlink = time+3;
+    requestFrame();
+  }
+  let wasPaused = paused;
+  connectEntrance(express, () => {
+    active = true;
+    resize();
+    setMotion(wasPaused);
+  }, () => {
+    wasPaused = paused;
+    active = true;
+    setMotion(false);
+    resize();
+  });
   setMotion(paused);
   const buttons = panel.querySelectorAll('[data-look]');
   buttons.forEach((button,i) => button.addEventListener('click', () => {
     buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
-    look.set(0,0,0).setComponent(i,1);
+    codeMode = button.dataset.look === 'code';
+    look.set(0,0,0).setComponent(codeMode ? 0 : i,1);
     requestFrame();
   }));
   function track(e) {
-    if (paused || !active || !e.isPrimary) return;
+    if (!active || !e.isPrimary) return;
+    if (drag && e.pointerId === drag.id) {
+      const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+      if (Math.abs(dx) > 6) dragged = true;
+      if (dragged) {
+        // Limit rotation to the photographed portion of the relief.
+        turn.set(T.MathUtils.clamp(drag.yaw+dx/drag.scale,-.39,.39),
+          T.MathUtils.clamp(drag.pitch-dy/drag.scale,-.16,.16));
+        requestFrame();
+      }
+      return;
+    }
+    if (paused) return;
     const rect = frame.getBoundingClientRect();
+    probe.x = (e.clientX-rect.left-rect.width*.5)*166/rect.height;
+    probe.y = 69-(e.clientY-rect.top)*166/rect.height;
     pointer.set((e.clientX-rect.left-rect.width*.5)/(rect.height*.53),
       (rect.top+rect.height*.414-e.clientY)/(rect.height*.45)).clampScalar(-1,1);
     lastMove = time;
   }
   window.addEventListener('pointermove', track, {passive:true});
-  greeting.addEventListener('pointerdown', track);
-  greeting.addEventListener('click', () => {
+  greeting.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    dragged = false;
+    greeting.setPointerCapture(e.pointerId);
+    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,scale:greeting.clientWidth*1.18,
+      yaw:uniforms.turn.value.x,pitch:uniforms.turn.value.y};
+  });
+  greeting.addEventListener('lostpointercapture', e => {
+    if (e.pointerId !== drag?.id) return;
+    drag = null;
+    if (dragged) lastMove = -20;
+  });
+  greeting.addEventListener('click', e => {
+    if (dragged && e.detail) return;
     if (paused) stillSmile = !stillSmile;
     else {
-      hello = time;
-      nextBlink = time+3;
+      cueEntrance('smile');
+      express('greet');
     }
     requestFrame();
   });
   function fallback() {
     lost = true;
+    closeEntrance();
+    updatePlayback();
     frame.classList.remove('live');
     panel.hidden = greeting.hidden = canvas.hidden = true;
   }
   function show() {
     lost = false;
+    updatePlayback();
     panel.hidden = greeting.hidden = canvas.hidden = false;
     frame.classList.add('live');
     resize();
@@ -332,12 +483,15 @@ async function start() {
   new ResizeObserver(resize).observe(frame);
   new IntersectionObserver(([entry]) => {
     active = entry.isIntersecting;
-    if (active) requestFrame();
+    updatePlayback();
   }).observe(frame);
-  document.addEventListener('visibilitychange',requestFrame);
+  document.addEventListener('visibilitychange',updatePlayback);
   resize();
   renderer.render(scene,camera);
   show();
 }
 
-start().catch(error => console.warn('使用静态肖像',error));
+start().catch(error => {
+  closeEntrance();
+  console.warn('使用静态肖像',error);
+});

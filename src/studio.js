@@ -48,9 +48,56 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') menu(false);
 });
-all('dialog').forEach(dialog => dialog.addEventListener('click', e => {
+all('dialog:not(#awakening)').forEach(dialog => dialog.addEventListener('click', e => {
   if (e.target === dialog) dialog.close();
 }));
+
+function initCampus() {
+  const shot = $('campus-shot');
+  const slides = [...shot.querySelectorAll('[data-place]')];
+  const pad = n => String(n).padStart(2, '0');
+  let index = 0;
+  function step(direction) {
+    index = (index + direction + slides.length) % slides.length;
+    for (const image of slides) {
+      const selected = image === slides[index];
+      image.classList.toggle('current', selected);
+      image.setAttribute('aria-hidden', !selected);
+    }
+    const {place, light, title} = slides[index].dataset;
+    const params = new URLSearchParams({place, view:'detail', light});
+    shot.href = `./city-twin/?${params}`;
+    $('campus-place').textContent = title;
+    $('campus-count').textContent = `${pad(index+1)} / ${pad(slides.length)}`;
+  }
+  $('campus-prev').onclick = () => step(-1);
+  $('campus-next').onclick = () => step(1);
+  $('project-campus').addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    step(event.key === 'ArrowLeft' ? -1 : 1);
+  });
+  let start, swiped = false;
+  shot.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    swiped = false;
+    start = event.clientX;
+    shot.setPointerCapture(event.pointerId);
+  });
+  shot.addEventListener('pointerup', event => {
+    if (!shot.hasPointerCapture(event.pointerId)) return;
+    const dx = event.clientX - start;
+    swiped = Math.abs(dx) > 32;
+    if (swiped) step(dx < 0 ? 1 : -1);
+  });
+  shot.addEventListener('click', event => {
+    if (swiped && event.detail) event.preventDefault();
+    swiped = false;
+  });
+  document.querySelector('.campus-controls').hidden = false;
+}
+initCampus();
+
 const concepts = [
   ['基础弧托', '第一版把托面加宽，前缘上翘，给头梁留出完整的接触面。取下耳机后，充电线仍会滑回桌下。'],
   ['理线夹', '第二版在右上角增加 U 形线夹，托座下方加斜面。线夹朝上开口，取线方向和提起耳机的动作容易重合。'],

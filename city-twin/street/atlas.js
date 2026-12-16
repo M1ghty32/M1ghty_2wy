@@ -13,9 +13,19 @@ const landmarks = {
   1: ['University Library',220,-29,12,12],
   3: ['Mingde Hall',262,56,28,6],
   4: ['Lide Hall',259,-52,28,6],
-  11: ['Western Research Institute',181,25,21,7],
-  24: ['West Athletics Field',298,-26,44,0]
+  11: ['Western Research Institute',160,17,17,8],
+  24: ['West Athletics Field',263,31,49,0]
 }
+// Each shot has its own target, range, bearing and elevation. The hall court
+// needs a shorter distance than an exterior shot to stay inside its wings.
+const closeups = {
+  1: ['南立面 · 铜色回纹',177,18,153,94,-8,4],
+  3: ['内院 · 窗带与柱廊',81,9,462,42,169,3],
+  4: ['广场侧 · 窗屏与石阶',240,11,449,66,-52,8],
+  11:['南立面 · 格栅连廊',411,9,129,81,-7,12],
+  24:['西看台 · 膜结构',-154,5,36,126,75,13]
+}
+const initial = new URLSearchParams(location.search)
 const categories = {
   library:['文化','book-open'], classroom:['教学','graduation-cap'], lab:['科研','building-2'],
   dining:['餐饮','utensils'], dorm:['住宿','bed-double'], arena:['文体','trophy'],
@@ -26,7 +36,7 @@ const directory = $('directory'), gallery = $('gallery')
 const point = new THREE.Vector3()
 let places = [], current = overview, photoIndex = 0, category = '全部'
 let world, renderer, controls, camera, flight, frame, lastTime = 0
-let manual = false, pinHeight = 0
+let manual = false, pinHeight = 0, detailed = false
 
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg')
@@ -69,6 +79,13 @@ function rotate(enabled) {
 }
 function view(place) {
   const aspect = innerWidth/innerHeight
+  if (detailed) {
+    const [,x,y,z,r,angle,pitch] = closeups[place.id]
+    const scale = place.id===3 ? 1 : Math.min(1.6,Math.max(1,.65/aspect))
+    const target = new THREE.Vector3(x,y,z)
+    if (place.id===4) target.z+=Math.min(12,(scale-1)*30)
+    return {target,radius:r*scale,theta:angle*deg,phi:(90-pitch)*deg}
+  }
   let [,radius,angle,pitch,y] = landmarks[place.id] || ['',place.kind ? 203 : 175,-29,place.kind ? 32 : 48,place.kind ? 9 : 1]
   const target = new THREE.Vector3(place.x,y,place.z)
   if (!place.id) {
@@ -79,6 +96,7 @@ function view(place) {
     radius *= Math.max(1,.655/aspect)
     if (place.id===1) {angle = -20;pitch = 16;target.y = 10}
   } else if (place.id===1) target.set(170,12,121)
+  if (place.id===11) target.set(411,8,105)
   return {target, radius, theta:angle*deg, phi:(90-pitch)*deg}
 }
 function pose() {
@@ -105,20 +123,27 @@ function fly(to, duration=1080) {
   }
   requestDraw()
 }
-function navigate(id, duration) {
+function navigate(id, duration, close=false) {
   current = pick(id)
   manual = false
+  detailed = Boolean(world && closeups[id] && close)
+  const button = $('detail')
+  button.hidden = !world || !closeups[id]
+  button.setAttribute('aria-label',detailed?'返回地标全景':'查看地标近景')
+  button.querySelector('span').textContent = detailed?'地标全景':'地标近景'
+  pressed(button,detailed)
   const index = featured.indexOf(id)
   $('name').textContent = current.name
   $('name').classList.toggle('long',current.name.length>5)
   $('count').textContent = !id ? 'GUC' : index<0 ? `NO. ${String(id).padStart(2,'0')}` : `0${index+1} / 05`
   $('kind').textContent = id ? meta(current)[0]+(current.evidence==='规划'?' · 规划':'') : '校园鸟瞰'
-  $('subtitle').textContent = landmarks[id]?.[0] || (id ? current.evidence : `Geely University · ${places.length} 地点`)
+  $('subtitle').textContent = detailed ? closeups[id][0] : landmarks[id]?.[0] || (id ? current.evidence : `Geely University · ${places.length} 地点`)
   $('photo').hidden = index<0
   for(const el of $('strip').children) pressed(el,Number(el.dataset.id)===id)
   body.classList.toggle('overhead',id!==1)
   body.classList.remove('moving')
   if (world) {
+    controls.minDistance=detailed ? 27 : 66
     fly(view(current),duration)
     $('overview').setAttribute('aria-label', id ? '全校鸟瞰' : '返回图书馆')
     $('overview').querySelector('span').lastChild.textContent = id ? '全校总览' : '返回图书馆'
@@ -192,15 +217,15 @@ function initDirectory() {
     image.src = `${assets}thumb-${id}.webp`
     slide.dataset.id = id
     slide.append(image,make('span','',place.name))
-    slide.onclick = () => navigate(id)
+    slide.onclick = () => navigate(id,undefined,detailed)
     $('strip').append(slide)
   }
-  $('previous').onclick = () => navigate(featured[(Math.max(0,featured.indexOf(current.id))+4)%5])
-  $('next').onclick = () => navigate(featured[(featured.indexOf(current.id)+1)%5])
+  $('previous').onclick = () => navigate(featured[(Math.max(0,featured.indexOf(current.id))+4)%5],undefined,detailed)
+  $('next').onclick = () => navigate(featured[(featured.indexOf(current.id)+1)%5],undefined,detailed)
   $('photo').onclick = () => {rotate(false);showPhoto(featured.indexOf(current.id))}
   $('photo-previous').onclick = () => showPhoto(photoIndex-1)
   $('photo-next').onclick = () => showPhoto(photoIndex+1)
-  $('focus').onclick = () => {gallery.close();navigate(featured[photoIndex])}
+  $('focus').onclick = () => {gallery.close();navigate(featured[photoIndex],undefined,detailed)}
   const search = $('search')
   search.onclick = openDirectory
   // Closing the dialog returns focus to the opener while Enter can still be held.
@@ -254,6 +279,7 @@ function updatePins() {
   const candidates = []
   for(const p of places) {
     p.pin.hidden = true
+    if (detailed && !manual && p===current) continue
     const distance = Math.hypot(controls.target.x-p.x, controls.target.z-p.z)
     if (distance>Math.max(560,controls.getDistance()*1.35)) continue
     const order = priority.indexOf(p.id)
@@ -323,7 +349,7 @@ function resize() {
   camera.updateProjectionMatrix()
   renderer.setPixelRatio(Math.min(2,Math.max(1.25,devicePixelRatio),Math.sqrt(4300000/(w*h))))
   renderer.setSize(w,h)
-  if(!manual) navigate(current.id,0)
+  if(!manual) navigate(current.id,0,detailed)
   const hidden = $('pins').hidden
   $('pins').hidden=false
   for(const p of places) p.pin.hidden=false
@@ -374,7 +400,8 @@ function initControls() {
     }
     if (selected) navigate(selected.id)
   })
-  $('home').onclick = () => navigate(current.id)
+  $('home').onclick = () => navigate(current.id,undefined,detailed)
+  $('detail').onclick = () => navigate(current.id,850,!detailed)
   $('overview').onclick = () => navigate(current.id ? 0 : 1,1420)
   $('zoom-in').onclick = () => zoom(.72)
   $('zoom-out').onclick = () => zoom(1.39)
@@ -407,7 +434,11 @@ function initControls() {
     requestDraw()
   })
   preparePins()
-  current = pick(1)
+  current = pick(Number(initial.get('place')) || 1)
+  if (!current.id) current=pick(1)
+  detailed = Boolean(closeups[current.id] && initial.get('view')==='detail')
+  const light = ['day','sunset','night'].indexOf(initial.get('light'))
+  if (light>0) $('light').children[light].click()
   resize()
 }
 
@@ -452,7 +483,7 @@ async function start() {
     marker.id='flat-dot'
     map.append(marker)
     $('scene').replaceChildren(map)
-    navigate(1)
+    navigate(pick(Number(initial.get('place'))).id || 1)
   }
   requestAnimationFrame(()=>body.classList.add('ready'))
 }
