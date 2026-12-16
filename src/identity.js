@@ -463,7 +463,7 @@ async function start() {
     target.y+=.041*Math.sin(time*2.3);
     target.multiplyScalar(intensity).lerp(pointer,tracking);
     target.multiplyScalar(1-.91*wave(pulse-.56,.68));
-    probe.z = tracking * (1-reveal) * (1-T.MathUtils.smoothstep(time-lastMove,.4,1.3));
+    probe.z = drag ? 0 : tracking * (1-reveal) * (1-T.MathUtils.smoothstep(time-lastMove,.4,1.3));
     uniforms.cursor.value.lerp(probe,1-Math.exp(-12*dt));
     if (drag && dragged) {
       uniforms.turn.value.lerp(turn, paused ? 1 : 1-Math.exp(-18*dt));
@@ -519,6 +519,7 @@ async function start() {
     requestFrame();
   });
   function express(method) {
+    uniforms.cursor.value.z = 0;
     if (method !== 'wink') hello = time;
     if (method !== 'smile') wink = time;
     nextBlink = time+3;
@@ -568,6 +569,8 @@ async function start() {
   greeting.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return;
     dragged = false;
+    lastMove = -20;
+    uniforms.cursor.value.z = 0;
     greeting.setPointerCapture(e.pointerId);
     drag = {id:e.pointerId,x:e.clientX,y:e.clientY,scale:greeting.clientWidth*1.18,
       yaw:uniforms.turn.value.x,pitch:uniforms.turn.value.y};
