@@ -70,8 +70,8 @@ footer{bottom:var(--bottom);gap:22px;display:grid;grid-template-columns:minmax(2
 #name{font-family:'Songti SC','STSong','SimSun',serif;font-weight:700;line-height:1.22;font-size:42px}
 #name.long{font-size:24px}
 #subtitle{font:500 13px Plex,monospace;color:#f3f5f3}
-#angles{display:flex;width:fit-content;background:#112425b8;backdrop-filter:blur(9px);padding:3px;border-radius:22px;margin-top:7px}
-#angles button{width:54px;height:30px;font-size:12px;border-radius:18px}
+#angles{display:flex;width:fit-content;max-width:100%;background:#112425b8;backdrop-filter:blur(9px);padding:3px;border-radius:22px;margin-top:7px}
+#angles button{width:54px;flex-shrink:1;height:30px;font-size:12px;border-radius:18px;white-space:nowrap}
 #angles button:hover{background:#ffffff2b}
 #angles [aria-pressed=true],#angles [aria-pressed=true]:hover{background:#e5fff6;color:var(--ink);font-weight:600}
 #photo,#focus{gap:6px;font-size:12px;border:1px solid #ffffff7d;background:#102a2e42;backdrop-filter:blur(9px);border-radius:25px;padding:6px 12px}
@@ -202,6 +202,11 @@ noscript{position:fixed;top:30%;left:12px;color:var(--ink);background:white;padd
   .slide span{font-size:10px}
   #overview{width:82px}
   #controls{top:calc(var(--top) + 47px)}
+}
+@media(max-width:345px){
+  h1{font-size:16px}
+  h1 small{font-size:7px}
+  .brand,header nav{gap:4px}
 }
 @media(max-height:660px){
   #plan{display:none}

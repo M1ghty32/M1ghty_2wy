@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import { createHeightField } from '../city-twin/street/height-field.js'
+import { ginkgos, lampRows, lampStations, replacedTree, shadeTrees } from '../city-twin/street/plaza.js'
 
 const read = file => readFileSync(new URL(`../city-twin/data/atlas/${file}`,import.meta.url))
 const places = JSON.parse(read('places.json'))
@@ -26,6 +27,32 @@ test('detail mesh contributes to the same height grid as the base buildings', ()
   for (const z of [-17,87]) assert.equal(field.surface(-105,z),2.75)
   assert.equal(field.surface(-105,36),.25)
   assert.equal(field.surface(376,132),19)
+})
+
+test('local crowns meet the trunk tips and replace only the obsolete grove instances', () => {
+  const grove = gunzipSync(read('grove.pck'))
+  let replaced=0
+  for(let i=0;i<grove.length;i+=10){
+    if(replacedTree(grove.readInt16LE(i)/10,-grove.readInt16LE(i+2)/10))replaced++
+  }
+  assert.equal(replaced,32)
+  assert.equal(ginkgos.length,26)
+  for(const [x,z,h,tx=x,tz=z] of [...ginkgos,...shadeTrees]){
+    assert.ok(Math.hypot(tx-x,tz-z)<.3)
+    assert.ok(Math.abs(field.surface(tx,tz)-h)<=.125,`trunk at ${x},${z}`)
+  }
+})
+
+test('street lights clear the trees and leave the central crossing open', () => {
+  for(const x of lampRows){
+    for(const z of lampStations){
+      assert.equal(field.surface(x,z),5.75)
+      for(const [tx,tz] of ginkgos)assert.ok(Math.hypot(x-tx,z-tz)>4)
+    }
+  }
+  for(let x=127;x<230;x++){
+    for(let z=384;z<396;z++)assert.ok(field.surface(x,z)<.3)
+  }
 })
 
 test('courtyard labels move onto roofs without moving the directory or ground locations', () => {

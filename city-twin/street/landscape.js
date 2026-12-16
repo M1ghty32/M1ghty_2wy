@@ -1,11 +1,13 @@
 import * as THREE from 'three'
 import { createHeightField } from './height-field.js'
+import { replacedTree, lampRows, lampStations } from './plaza.js'
+import { ginkgoMesh } from './ginkgo.js'
 
 const root = './data/atlas/'
 const shaders = {
   shared: `
-    uniform sampler2D skyTex, shadowTex;
-    uniform mat4 sunMatrix;
+    uniform sampler2D skyTex, shadowTex, plazaDepth;
+    uniform mat4 sunMatrix, plazaMatrix;
     uniform vec3 sun;
     uniform float dusk, night;
     const float PI = 3.14159265;
@@ -38,19 +40,31 @@ const shaders = {
       light+=(1.-night)*vec3(1.,.78,.5)*(.32*pow(glow,15.)+.4*pow(glow,260.)+1.2*pow(glow,3000.));
       return light;
     }
-    float shadow(vec3 p,vec3 n){
-      vec3 st=(sunMatrix*vec4(p+n*.18,1.)).xyz*.5+.5;
-      if(any(greaterThan(abs(st.xy-.5),vec2(.498))))return 1.;
-      vec2 uv=st.xy*4096.-.5;
-      vec2 base=(floor(uv)+.5)/4096.;
+    float shadowFilter(sampler2D map,vec3 st,float size,float bias){
+      vec2 uv=st.xy*size-.5;
+      vec2 base=(floor(uv)+.5)/size;
       vec2 f=fract(uv);
-      float z=st.z-.00014-.00025*(1.-abs(dot(n,sun)));
-      vec4 samples=vec4(texture2D(shadowTex,base).r,
-                        texture2D(shadowTex,base+vec2(1./4096.,0.)).r,
-                        texture2D(shadowTex,base+vec2(0.,1./4096.)).r,
-                        texture2D(shadowTex,base+vec2(1./4096.)).r);
+      float z=st.z-bias;
+      vec4 samples=vec4(textureLod(map,base,0.).r,
+                        textureLod(map,base+vec2(1./size,0.),0.).r,
+                        textureLod(map,base+vec2(0.,1./size),0.).r,
+                        textureLod(map,base+vec2(1./size),0.).r);
       vec4 lit=step(vec4(z),samples);
       return mix(mix(lit.x,lit.y,f.x),mix(lit.z,lit.w,f.x),f.y);
+    }
+    float shadow(vec3 p,vec3 n){
+      float slope=1.-abs(dot(n,sun));
+      vec2 offset=abs(p.xz-vec2(178.5,390.));
+      vec3 local=(plazaMatrix*vec4(p+n*.085,1.)).xyz*.5+.5;
+      float lit=1.;
+      if(offset.x<123.&&offset.y<116.&&all(lessThan(abs(local-.5),vec3(.497)))){
+        lit=shadowFilter(plazaDepth,local,1536.,.00018+.0003*slope);
+      }else{
+        vec3 st=(sunMatrix*vec4(p+n*.18,1.)).xyz*.5+.5;
+        if(all(lessThan(abs(st.xy-.5),vec2(.498))))
+          lit=shadowFilter(shadowTex,st,4096.,.00014+.00025*slope);
+      }
+      return lit;
     }
     vec3 irradiance(float sunlit,float up){
       vec3 skylight=daylight(vec3(.601,.668,.781),vec3(.498,.491,.615),vec3(.23,.299,.443));
@@ -60,6 +74,7 @@ const shaders = {
   `,
   building: `
     uniform sampler2D grainTex, turfTex, shadeTex, baysTex, letteringTex;
+    uniform float lampStations[${lampStations.length}];
     varying vec3 pos, norm;
     varying vec4 paint;
     float joint(vec2 uv, float width){
@@ -68,6 +83,11 @@ const shaders = {
       vec2 a=1.-smoothstep(width-aa*.5,width+aa*.5,g);
       a*=min(vec2(1.),vec2(width*3.)/aa);
       return max(a.x,a.y);
+    }
+    vec2 lampOffset(vec2 p){
+      float dz=1000.;
+      for(int i=0;i<${lampStations.length};i++)dz=min(dz,abs(p.y-lampStations[i]));
+      return vec2(abs(p.x-(p.x<178.5?${lampRows[0]}.0:${lampRows[1]}.0)),dz);
     }
     float pitchMarkings(vec2 p) {
       vec2 q=abs(p);
@@ -92,6 +112,11 @@ const shaders = {
       vec3 c=paint.rgb;
       vec2 uv=abs(n.y)>.7?pos.xz:abs(n.x)>.6?pos.zy:pos.xy;
       vec3 grain=texture2D(grainTex,uv*.38).rgb-.5;
+      float hallX=abs(pos.x-178.5)+178.5;
+      float hallZ=abs(pos.z-390.);
+      bool plaza=hallX<246.1&&hallZ<113.;
+      bool stair=plaza&&hallX>=230.95&&hallZ<15.01&&pos.y<5.01;
+      bool entry=plaza&&hallX>239.6&&hallZ<15.985&&pos.y>4.95&&pos.y<7.91;
       bool ground=pos.y<2.&&n.y>.66;
       bool green=c.g>c.r+.009&&c.g>c.b+.071;
       bool library=pos.x>129.&&pos.x<225.&&pos.z>57.&&pos.z<155.;
@@ -107,12 +132,37 @@ const shaders = {
         light+=vec3(.33,.28,.21)*(1.-night)*(.95-.4*dusk)*(1.-ndl*sunlit);
       }
       vec3 glow=vec3(0.);
+      vec3 warm=vec3(1.,.677,.356)*(.29*dusk+night);
+      if(entry){
+        light+=vec3(.18,.145,.105)*(1.-night);
+        glow+=warm*(.115+.21*smoothstep(5.,7.7,pos.y));
+      }
+      if(plaza&&hallX<226.&&pos.y<6.){
+        vec2 delta=lampOffset(pos.xz);
+        if(pos.y<.35){
+          float pool=exp(-dot(delta,delta)*.048);
+          glow+=warm*pool*.39*smoothstep(.12,.72,length(delta));
+          ao*=1.-.49*exp(-dot(delta,delta)*1.4);
+        }else if(delta.x<.035&&delta.y>.11&&delta.y<.79&&pos.y>2.29&&pos.y<4.66){
+          vec2 st=vec2((delta.y-.14)/.63,(pos.y-2.3)/2.35);
+          if(c.r>.7){
+            vec2 signUV=vec2(.75+(st.x-.5)*.48*sign(n.x)*(c.g>.6?1.:-1.),.75+(st.y-.5)*.49);
+            vec4 logo=texture2D(letteringTex,signUV);
+            c=mix(c,c.g>.6?vec3(.65,.12,.11):vec3(.99,.91,.66),logo.g);
+            glow+=warm*.145;
+          }
+        }
+      }
       if(green){
         vec3 turf=texture2D(turfTex,uv/12.).rgb;
         float clouds=texture2D(grainTex,uv/237.).g-.5;
         if(c.r>.35&&pos.y> -1.)c=mix(c,vec3(.425,.482,.264),.86);
         c=c*vec3(.905,.95,1.08)*(1.+.82*clouds)+(turf-vec3(.35,.36,.195))*.83;
         if(ground&&pos.y> -1.)c*=1.+.038*sin(uv.x*.42+uv.y*.065);
+        if(plaza&&hallX<203.&&ground&&pos.y>.12){
+          c=mix(c,c*vec3(1.48,1.14,.84),.62+.28*grain.r);
+          c+=(texture2D(turfTex,uv*.41).rgb-vec3(.35,.36,.195))*.46;
+        }
         if(ground&&abs(pos.x+104.71)<35.&&abs(pos.z-35.58)<54.1&&abs(pos.y-.19)<.01){
           vec2 p=pos.xz-vec2(-104.71,35.58);
           c=mix(c,vec3(.19,.42,.25),.24);
@@ -122,12 +172,18 @@ const shaders = {
       }else if(glass){
         bool front=library&&n.z>.9&&pos.z>152.4&&pos.y>3.1;
         vec2 pane=front?(uv-vec2(130.5,3.36))/vec2(1.75,4.088):uv/vec2(1.72,3.88);
+        if(entry&&abs(n.x)>.9)pane=(uv-vec2(386.12,4.96))/vec2(1.294,2.36);
         vec2 footprint=max(fwidth(pane),vec2(.001));
         vec2 strip=floor(vec2(pane.x/(library?4.:2.),pane.y));
         float room=hash(strip+round(n.xz*12.));
         vec3 d=reflect(-view,n);
         d.y=abs(d.y)*.76+.065;
         vec3 env=sky(normalize(d),2.);
+        if(plaza&&hallX>238.&&abs(n.x)>.9){
+          float horizon=smoothstep(.04,.21,d.y);
+          env=mix(vec3(.18,.21,.235)+env*.17,env,horizon);
+          if(entry)env+=vec3(.06,.11,.13);
+        }
         float fresnel=pow(1.-max(0.,dot(view,n)),3.);
         float frame=joint(pane,.025);
         float edge=max(.01,footprint.y*.5);
@@ -148,13 +204,43 @@ const shaders = {
         glow+=(.21*dusk+.87*night)*mix(vec3(.149,.118,.082),lamp*lit,detail);
         light=vec3(1.);
       }else{
-        if(ground&&c.r>.56&&abs(c.g-c.r)<.09){
+        if(stair&&c.r>.55&&n.y>-.1){
+          // Each tread is 46 cm deep. Give the projecting edge a pale lip
+          // and occlude the joint between the tread and the next riser.
+          float stepNo=round(pos.y/.16)-1.;
+          float u=hallX-231.-stepNo*.46;
+          vec2 slab=vec2((pos.z-390.)/1.34+mod(stepNo,2.)*.5,stepNo+.5);
+          float fleck=texture2D(grainTex,pos.xz*.113).r-.5;
+          c*=.945+.19*fleck+.22*grain.g+.16*(hash(floor(slab))-.5);
+          if(abs(n.y)>.7){
+            c*=1.-.32*joint(slab,.012);
+            if(stepNo<30.)ao*=1.-.28*smoothstep(.29,.47,u);
+            c+=.067*(1.-smoothstep(.015,.052,u));
+          }else{
+            float v=fract(pos.y/.16);
+            ao*=.82+.18*smoothstep(.0,.51,v);
+            c+=.08*smoothstep(.72,.97,v);
+          }
+          float edge=15.-hallZ;
+          float pool=exp(-edge*1.38)*(.7+.3*cos((hallX-231.86)*2.73));
+          glow+=warm*(.56*pool+.18*smoothstep(239.,245.,hallX));
+        }else if(plaza&&pos.y<.11&&ground&&c.r>.56){
+          vec2 slab=uv/vec2(1.52,.76);
+          vec2 band=abs(fract((pos.xz-vec2(178.5,387.))/vec2(7.6,8.)+.5)-.5);
+          float trim=1.-smoothstep(.018,.026,min(band.x,band.y));
+          c*=.98-.22*joint(slab,.011)+.146*(hash(floor(slab))-.5)+.27*grain.g;
+          c=mix(c,c*vec3(.73,.77,.81),trim);
+        }else if(ground&&c.r>.56&&abs(c.g-c.r)<.09){
           c*=1.-.205*joint(uv/vec2(1.2,.84),.014);
           c*=1.+.083*(hash(floor(uv/vec2(1.2,.84)))-.5);
         }else if(ground&&c.r<.36){
           c=c*vec3(1.1,1.13,1.18)+grain.g*.22;
         }else if(pos.y>1.&&abs(n.y)<.5&&c.r>.52){
           c*=1.-.16*joint(uv/vec2(1.22,.68),.011);
+          if(plaza&&hallX>230.&&paint.r>.77){
+            c*=1.-.14*joint(uv/vec2(1.22,.68),.011)+grain.g*.14;
+            ao*=.86+.14*smoothstep(.08,.66,pos.y);
+          }
         }else if(n.y>.75&&pos.y>5.&&c.r>.45){
           c*=.93-.08*joint(uv/vec2(2.1,3.8),.018);
         }
@@ -198,6 +284,7 @@ const shaders = {
           glow+=vec3(.86,.94,1.)*(.43*dusk+1.1*night);
         }
       }
+      if(distance(paint.rgb,vec3(255.,237.,181.)/255.)<.003)glow+=warm*1.65;
       vec3 result=c*light*(1.+grain.r*.18)*ao+glow;
       result=(result-.35)*1.065+.35;
       gl_FragColor=vec4(air(result,pos),1.);
@@ -244,7 +331,7 @@ const shaders = {
 }
 
 async function unpack(name) {
-  const version = name==='details' || name==='heights' ? '?v=2' : ''
+  const version = name==='details' || name==='heights' ? '?v=3' : ''
   const response = await fetch(`${root}${name}.pck${version}`)
   if (!response.ok) throw new Error(`Missing ${name}`)
   const data = new Uint8Array(await response.arrayBuffer())
@@ -289,6 +376,10 @@ function hallLettering() {
   ctx.font='bold 53px "Microsoft YaHei","PingFang SC",sans-serif'
   ctx.fillStyle='#fff'
   Array.from('北京大学西部研究院').forEach((char,row)=>ctx.fillText(char,96,28+row*56))
+  ctx.fillStyle='#0f0'
+  ctx.font='bold 71px "Microsoft YaHei","PingFang SC",sans-serif'
+  Array.from('吉利学院').forEach((char,row)=>ctx.fillText(char,288,107+row*93))
+  for(const y of [47,452])ctx.fillRect(227,y,122,4)
   const texture=new THREE.CanvasTexture(canvas)
   texture.anisotropy=4
   return texture
@@ -299,9 +390,12 @@ function groveGeometry(data) {
   const count = raw.length / 5
   const seed = new Float32Array(count * 4)
   const type = new Float32Array(count)
+  let used=0
   for (let i = 0; i < count; i++) {
-    seed.set([raw[i*5]/10, raw[i*5+2]/100, -raw[i*5+1]/10, raw[i*5+3]/100], i*4)
-    type[i] = raw[i*5+4]/1000
+    const x=raw[i*5]/10, z=-raw[i*5+1]/10
+    if(replacedTree(x,z))continue
+    seed.set([x, raw[i*5+2]/100, z, raw[i*5+3]/100], used*4)
+    type[used++] = raw[i*5+4]/1000
   }
   const geometry = new THREE.InstancedBufferGeometry()
   const points = [], coords = [], indices = []
@@ -321,7 +415,7 @@ function groveGeometry(data) {
   geometry.setAttribute('uv',new THREE.Float32BufferAttribute(coords,2))
   geometry.setAttribute('seed',new THREE.InstancedBufferAttribute(seed,4))
   geometry.setAttribute('variant',new THREE.InstancedBufferAttribute(type,1))
-  geometry.instanceCount = count
+  geometry.instanceCount = used
   return geometry
 }
 
@@ -343,10 +437,13 @@ function hillsGeometry() {
 
 export async function buildLandscape(renderer) {
   const scene = new THREE.Scene()
-  const sun = new THREE.Vector3(), sunMatrix = new THREE.Matrix4()
+  const sun = new THREE.Vector3(), sunMatrix = new THREE.Matrix4(), plazaMatrix = new THREE.Matrix4()
   const uniforms = {sun:{value:sun}, sunMatrix:{value:sunMatrix}, dusk:{value:0}, night:{value:0}, shadowTex:{value:null}}
+  uniforms.plazaMatrix={value:plazaMatrix}
+  uniforms.plazaDepth={value:null}
   const loader = new THREE.TextureLoader()
   uniforms.letteringTex={value:hallLettering()}
+  uniforms.lampStations={value:lampStations}
   const [world, grove, heights, details] = await Promise.all([
     unpack('campus'),unpack('grove'),unpack('heights'),unpack('details'),
     ...['trees','grain','turf','shade','bays','sky'].map(async name => {
@@ -390,11 +487,16 @@ export async function buildLandscape(renderer) {
   }))
   sky.frustumCulled = false
   sky.renderOrder = 5
-  scene.add(campus,trees,hills,sky)
+  const ginkgo=ginkgoMesh(uniforms,shaders.shared)
+  scene.add(campus,trees,hills,sky,ginkgo.mesh)
 
   // The campus is static. Render the directional depth only when the sun changes.
   const shadowCamera = new THREE.OrthographicCamera(-1050,1050,1050,-1050,1,3400)
   const target = new THREE.WebGLRenderTarget(4096,4096,{depthTexture:new THREE.DepthTexture(4096,4096)})
+  // The full campus map samples every half metre, which misses lamp arms and branches.
+  const plazaCamera = new THREE.OrthographicCamera(-132,132,132,-132,1,620)
+  const plazaCenter = new THREE.Vector3(178.5,8,390)
+  const closeTarget = new THREE.WebGLRenderTarget(1536,1536,{depthTexture:new THREE.DepthTexture(1536,1536)})
   const depth = new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide})
   const leafDepth = new THREE.ShaderMaterial({
     uniforms, side:THREE.DoubleSide, colorWrite:false, vertexShader:shaders.treeVertex,
@@ -412,13 +514,22 @@ export async function buildLandscape(renderer) {
     sunMatrix.multiplyMatrices(shadowCamera.projectionMatrix,shadowCamera.matrixWorldInverse)
     campus.material = depth
     trees.material = leafDepth
+    ginkgo.mesh.material=ginkgo.depth
     hills.visible = sky.visible = false
     renderer.setRenderTarget(target)
     renderer.render(scene,shadowCamera)
+    plazaCamera.position.copy(plazaCenter).addScaledVector(sun,310)
+    plazaCamera.lookAt(plazaCenter)
+    plazaCamera.updateMatrixWorld()
+    plazaMatrix.multiplyMatrices(plazaCamera.projectionMatrix,plazaCamera.matrixWorldInverse)
+    renderer.setRenderTarget(closeTarget)
+    renderer.render(scene,plazaCamera)
     renderer.setRenderTarget(null)
     uniforms.shadowTex.value = target.depthTexture
+    uniforms.plazaDepth.value = closeTarget.depthTexture
     campus.material = structures
     trees.material = foliage
+    ginkgo.mesh.material=ginkgo.material
     hills.visible = sky.visible = true
   }
   setSun(0)

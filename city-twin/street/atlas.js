@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { buildLandscape } from './landscape.js?v=2'
+import { buildLandscape } from './landscape.js?v=3'
 
 const $ = id => document.getElementById(id)
 const body = document.body
@@ -28,6 +28,7 @@ const closeups = {
 const initial = new URLSearchParams(location.search)
 const hallViews = {
   bridge:[240,10,390,47,-81,4],
+  plaza:[240,8.2,402,61,-117,0],
   wing:closeups[4].slice(1),
   court:closeups[3].slice(1)
 }
@@ -92,7 +93,10 @@ function view(place) {
     const scale = shot==='court' ? 1 : Math.min(1.85,Math.max(1,(shot==='bridge' ? .81 : .65)/aspect))
     const target = new THREE.Vector3(mirror ? 357-x : x,y,z)
     if (shot==='wing') target.z+=Math.min(20,(scale-1)*51)
-    return {target,radius:r*scale,theta:(mirror?-angle:angle)*deg,phi:(90-pitch)*deg}
+    if (shot==='plaza') target.z+=Math.min(8,(scale-1)*21)
+    const radius=r*scale
+    const elevation=shot==='plaza' ? Math.asin((2.15-y)/radius) : pitch*deg
+    return {target,radius,theta:(mirror?-angle:angle)*deg,phi:Math.PI/2-elevation}
   }
   let [,radius,angle,pitch,y] = landmarks[place.id] || ['',place.kind ? 203 : 175,-29,place.kind ? 32 : 48,place.kind ? 9 : 1]
   const target = new THREE.Vector3(place.x,y,place.z)
@@ -167,6 +171,7 @@ function navigate(id, duration, close=false) {
   if (world) {
     if(duration!==0) syncLocation()
     controls.minDistance=detailed ? 27 : 66
+    controls.maxPolarAngle=Math.PI*(shot==='plaza' ? .55 : .495)
     fly(view(current),duration)
     $('overview').setAttribute('aria-label', id ? '全校鸟瞰' : '返回图书馆')
     $('overview').querySelector('span').lastChild.textContent = id ? '全校总览' : '返回图书馆'
@@ -347,7 +352,7 @@ function draw(now) {
     if (t>=1) flight=null
   }
   const moving = controls.update(elapsed)
-  const floor = world.surface(camera.position.x,camera.position.z)+3
+  const floor = world.surface(camera.position.x,camera.position.z)+(shot==='plaza' ? 1.8 : 3)
   if(camera.position.y<floor){
     camera.position.y=floor
     camera.lookAt(controls.target)
