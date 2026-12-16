@@ -43,11 +43,11 @@ export function closeEntrance() {
 }
 
 function leave() {
-  if (!start || reduce.matches || exit) return closeEntrance();
+  if (!start || exit) return closeEntrance();
   exit = performance.now();
   document.querySelectorAll('.hello,#name b,.role,.identity-links').forEach((line,index) => {
     line.animate([
-      {clipPath:'inset(0 0 100% 0)',transform:'translateY(14px)',opacity:0},
+      {clipPath:'inset(0 0 100% 0)',transform:reduce.matches ? 'none' : 'translateY(14px)',opacity:0},
       {clipPath:'inset(-5% -5% -5% -5%)',transform:'none',opacity:1}
     ], {duration:535,delay:530+index*64,easing:'cubic-bezier(.2,.72,.2,1)',fill:'backwards'});
   });
@@ -128,7 +128,7 @@ export function entranceFrame(now, gaze) {
   return {elapsed:elapsed/1000, ease, revealed};
 }
 
-if (!location.hash && !reduce.matches && !scrollY &&
+if (!location.hash && !scrollY &&
     performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
   open();
 }

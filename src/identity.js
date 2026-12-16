@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { closeEntrance, connectEntrance, cueEntrance, entranceFrame } from './entrance.js';
+import { closeEntrance, connectEntrance, cueEntrance, entranceFrame } from './entrance.js?v=2';
 
 const frame = document.getElementById('hologram');
 const panel = document.querySelector('.portrait-tools');
@@ -201,7 +201,7 @@ function makeCloud(mesh, uniforms) {
     vertexShader:`
       uniform sampler2D alloy;
       uniform vec2 turn, gaze;
-      uniform float clock, size, pulse, opening, code;
+      uniform float clock, size, pulse, opening, code, intensity;
       uniform vec3 cursor;
       uniform vec3 mode;
       attribute vec3 randoms;
@@ -216,7 +216,7 @@ function makeCloud(mesh, uniforms) {
         float spread = drift*(.1+.9*mode.x+mode.z*.28) + burst * .31;
         p.xy += turn * (p.z + 17.) * smoothstep(-85., -34., p.y);
         float glyph = step(.927,randoms.z)*max(opening,code);
-        float launch = code*(.38+.62*opening);
+        float launch = code*(.38+.62*opening)*intensity;
         p.x += sign(p.x)*drift*launch*(42.+98.*randoms.y);
         p.y += launch*drift*(randoms.x-.5)*93.;
         p.x += sign(p.x)*spread*(p.x>0.?43.:30.);
@@ -283,6 +283,7 @@ async function start() {
     alloy:{value:texture}, turn:{value:new T.Vector2(-.09,.01)}, gaze:{value:new T.Vector2()},
     glyphs:{value:glyphTexture()}, opening:{value:0}, code:{value:0}, density:{value:1},
     cursor:{value:new T.Vector3(0,0,0)}, speech:{value:0},
+    intensity:{value:reduced.matches ? .6 : 1},
     blink:{value:new T.Vector2()}, smile:{value:0}, lift:{value:0}, pulse:{value:5},
     clock:{value:0}, size:{value:0}, mode:{value:new T.Vector3(1,0,0)}
   };
@@ -302,7 +303,7 @@ async function start() {
   const turn = new T.Vector2();
   const look = new T.Vector3(1,0,0);
   let codeMode = false, codeAmount = 0;
-  let active = true, paused = reduced.matches, lost = false, raf = 0;
+  let active = true, paused = false, lost = false, raf = 0;
   let time = 0, last = 0, nextBlink = 2.8, hello = -20, wink = -20, lastMove = -20;
   let stillSmile = false, drag, dragged = false;
 
@@ -343,7 +344,9 @@ async function start() {
     uniforms.lift.value = smile * 1.1 + .34*Math.sin(time*1.24) + .55*wave(pulse-.21,.21);
     const tracking = 1 - T.MathUtils.smoothstep(time - lastMove,2,4);
     const sweep = boot ? Math.sin(boot.elapsed*1.55-1.2)*opening : 0;
-    target.set(-.1 + Math.sin(time*.86)*.35 + .62*sweep,.21*Math.sin(time*1.2)).lerp(pointer,tracking);
+    const intensity = uniforms.intensity.value;
+    target.set(-.1 + Math.sin(time*.86)*.35 + .62*sweep,.21*Math.sin(time*1.2))
+      .multiplyScalar(intensity).lerp(pointer,tracking);
     probe.z = tracking * (1-T.MathUtils.smoothstep(time-lastMove,.4,1.3));
     uniforms.cursor.value.lerp(probe,1-Math.exp(-12*dt));
     if (drag && dragged) {
@@ -358,8 +361,8 @@ async function start() {
     uniforms.clock.value = time;
     dial.rotation.z = uniforms.turn.value.y * 1.45 + .065*Math.sin(time*.47) + .35*uniforms.code.value;
     dial.position.x = uniforms.turn.value.x * -8;
-    scene.position.y = .94*Math.sin(time*1.68);
-    scene.rotation.z = .024*Math.sin(time*.76) + .05*smile;
+    scene.position.y = .94*Math.sin(time*1.68)*intensity;
+    scene.rotation.z = (.024*Math.sin(time*.76) + .05*smile)*intensity;
     renderer.render(scene,camera);
     if (!paused) requestFrame();
   }
@@ -395,7 +398,10 @@ async function start() {
     updatePlayback();
   }
   motion.addEventListener('click', () => setMotion(!paused));
-  reduced.addEventListener('change', () => setMotion(reduced.matches));
+  reduced.addEventListener('change', () => {
+    uniforms.intensity.value = reduced.matches ? .6 : 1;
+    requestFrame();
+  });
   function express(method) {
     if (method !== 'wink') hello = time;
     if (method !== 'smile') wink = time;
