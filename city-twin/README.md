@@ -4,6 +4,7 @@
 
 - 导览页 `/city-twin/` 收录 75 个地点和五组地标照片。拖动旋转视角，滚轮或双指缩放，点击地标可定位。搜索框中按回车可前往首个匹配地点。
 - 在五个精选地标之间切换时会保留近景或全景。可用 `/city-twin/?place=4&view=detail&light=sunset` 直接打开黄昏的立德楼。`place` 对应 `places.json` 中的 ID，近景支持 1、3、4、11、24，`light` 支持 `day`、`sunset`、`night`。
+- 明德楼和立德楼的近景支持 `shot=bridge`（连廊）、`shot=wing`（楼翼）和 `shot=court`（内院）。两楼之间切换会保留所选机位。地址栏会记录地标、机位和光照，手动旋转及缩放不写入链接。
 - `data/atlas/places.json` 保存地点和核对信息。地名后的“规划”表示规划点位。模型和光照为场景化展示。
 
 ## 更新模型与标注
@@ -17,7 +18,7 @@
 ```powershell
 node scripts/campus-details.mjs
 node scripts/campus-heights.mjs
-node --test tests/campus-height.test.js
+node --test tests/campus-height.test.js tests/campus-halls.test.js
 ```
 
 高度图为 2048 × 2048 的单字节网格，每格边长 1 米，每级高度 0.25 米。生成脚本同时采样三角形内部和边缘，以保留栏杆等细构件。更新模型时应同时核对测试中的地标样点。

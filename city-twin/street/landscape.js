@@ -244,7 +244,8 @@ const shaders = {
 }
 
 async function unpack(name) {
-  const response = await fetch(`${root}${name}.pck`)
+  const version = name==='details' || name==='heights' ? '?v=2' : ''
+  const response = await fetch(`${root}${name}.pck${version}`)
   if (!response.ok) throw new Error(`Missing ${name}`)
   const data = new Uint8Array(await response.arrayBuffer())
   if (data[0] !== 31 || data[1] !== 139) return data.buffer

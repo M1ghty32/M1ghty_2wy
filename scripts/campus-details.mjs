@@ -77,6 +77,115 @@ function library() {
   }
 }
 
+// Photo 005 shows staggered openings and a folded crown. The bridge uses
+// deeper bronze fins and sits one storey below the silver screens on the wings.
+function screen(from,to,low,high,bays,bridge=false) {
+  const front=bridge?238.96:238.25, back=front+.4
+  const face=bridge?0x936e58:0xdee0db, reveal=bridge?0x644536:0x879199
+  const step=(to-from)/bays, half=bridge?.078:.09
+  const crown=high-.12, rise=bridge?.54:.79
+  box(back+.12,239.68,low,crown,from,to,glass,183)
+  box(front-.04,240.15,low-.3,low,from-.08,to+.08,face)
+  box(front-.04,back,crown,high,from-.08,to+.08,face)
+  panel([front,high,from],[front,high,to],[239.89,high+rise,to],[239.89,high+rise,from],reveal)
+  box(239.85,240.12,high,high+rise,from,to,reveal)
+  for(let i=0;i<=bays;i++){
+    const z=from+i*step, a=z-half, b=z+half
+    panel([front,low,a],[front,low,b],[front,crown,b],[front,crown,a],face)
+    for(const u of [a,b]){
+      panel([front,low,u],[front,crown,u],[back,crown,u],[back,low,u],reveal)
+    }
+    panel([front,high+.05,a],[239.89,high+rise+.05,a],[239.89,high+rise+.05,b],[front,high+.05,b],face)
+    if(i===bays)break
+    const end=z+step-half
+    for(let y=low+(i%2?.84:1.68);y<crown-.16;y+=1.68){
+      panel([front,y,b],[front,y,end],[front,y+.155,end],[front,y+.155,b],face)
+      for(const h of [y,y+.155]){
+        panel([front,h,b],[back,h,b],[back,h,end],[front,h,end],reveal)
+      }
+    }
+  }
+  for(const z of [from-half,to+half]){
+    panel([back,low,z],[back,crown,z],[240.11,crown,z],[240.11,low,z],reveal)
+    panel([front,high,z],[239.89,high+rise,z],[240.11,high,z],[240.11,crown,z],face)
+  }
+}
+
+function plazaFacade() {
+  screen(374.1,405.9,8.51,17.82,48,true)
+  screen(316,373.75,11.26,19.78,88)
+  screen(406.25,464,11.26,19.78,88)
+  // The lettering shader selects the name from the position of the return.
+  for(const z of [304,476]) box(239.81,239.95,8.23,23.39,z-3.94,z+3.94,stone)
+  // Bring both end bays in front of the older, recessed window frames.
+  for(const z of [308,464]){
+    box(240.51,240.61,10.36,21.3,z,z+8,glass,179)
+    for(let i=0;i<=5;i++){
+      const u=z+i*1.6
+      box(240.43,240.52,10.36,21.3,u-.048,u+.048,dark)
+    }
+  }
+  for(const z of [300,406]){
+    for(let j=0;j<17;j++){
+      const u=z+.68+j*4.48
+      rail(242.56,5.62,u,242.56,21.28,u,silver,.11)
+    }
+    for(const h of [10.1,14.4,18.7]){
+      box(239.85,242.82,h-.28,h+.26,z+.1,z+73.9,stone)
+      box(240.3,240.42,h+.26,h+1.16,z+.2,z+73.8,0x74868b)
+      rail(240.27,h+1.17,z,240.27,h+1.17,z+74,silver,.1)
+      for(let u=z+1;u<z+74;u+=2.25)rail(240.26,h+.25,u,240.26,h+1.21,u,silver,.075)
+    }
+  }
+  // The stair rises by 31 x .16 m. Keep the central stone run unobstructed.
+  box(244.8,246.05,4.78,4.96,374,406,stone)
+  for(const z of [375,385.7,394.3,405]){
+    box(244.91,245.78,4.96,7.91,z-.44,z+.44,stone)
+    box(244.83,245.86,7.64,7.91,z-.51,z+.51,steel)
+  }
+  for(const z of [374.78,405.22]){
+    for(const side of [-.2,.2]){
+      panel([231,.04,z+side],[244.95,.04,z+side],[244.95,5.67,z+side],[231,.84,z+side],stone)
+    }
+    panel([231,.84,z-.2],[244.95,5.67,z-.2],[244.95,5.67,z+.2],[231,.84,z+.2],stone)
+    rail(231,.89,z,244.95,5.72,z,steel,.11)
+  }
+  for(const dir of [-1,1]){
+    const at=d=>390+dir*d
+    const span=(a,b)=>dir>0?[at(a),at(b)]:[at(b),at(a)]
+    for(let i=0;i<6;i++){
+      const x=232.5+i*1.3, h=.49+i*.64
+      box(x,x+1.3,.03,h,...span(15.45,21.8),stone)
+      box(x+.08,x+1.29,h,h+.26,...span(15.61,21.68),0x506637)
+    }
+    // Stairs on the two ends of the raised access gallery (003, 004, 006).
+    for(let i=0;i<32;i++){
+      const z=85-i*.51, h=(i+1)*5.55/32
+      box(235.81,237.35,.04,h,...span(z-.51,z),0x996952)
+      box(237.35,240,.04,h,...span(z-.51,z),stone)
+    }
+    box(235.81,240,5.05,5.55,...span(43,68.68),stone)
+    for(const d of [44,56,68])box(237.11,237.8,.1,5.05,...span(d-.35,d+.35),stone)
+    const profile=[[85,.04,.92],[68.68,.04,6.61],[68.68,5.05,6.61],[43,5.05,6.61],[43,.04,6.61],[28,.04,1.12]]
+    for(let i=1;i<profile.length;i++){
+      const [a,l,h]=profile[i-1], [b,m,n]=profile[i]
+      if(a===b){
+        box(235.46,235.81,.04,5.05,...span(a-.06,a+.06),stone)
+        continue
+      }
+      for(const x of [235.46,235.81]){
+        panel([x,l,at(a)],[x,m,at(b)],[x,n,at(b)],[x,h,at(a)],stone)
+      }
+      panel([235.46,h,at(a)],[235.46,n,at(b)],[235.81,n,at(b)],[235.81,h,at(a)],stone)
+      rail(235.6,h+.06,at(a),235.6,n+.06,at(b),steel,.11)
+    }
+    for(let i=0;i<30;i++){
+      const h=(i+1)*5.55/30
+      box(235.81,240,.04,h,...span(28+i*.5,28.5+i*.5),stone)
+    }
+  }
+}
+
 function halls() {
   // 003–006, 027–034. Deep brown window jambs, dark transoms and service
   // grilles repeat at the existing column spacing on the two courtyard wings.
@@ -115,18 +224,6 @@ function halls() {
       const center=mir?245:112, depth=z+s*.06
       box(center-4.7,center+4.7,8.45,21.45,depth-.11,depth+.11,0xb9b4a7)
     }
-    // Return walls at each end of the square-facing facade carry the names.
-    const signX=mir?239.88:117.12
-    for(const z of [304,476]){
-      box(signX-.07,signX+.07,8.23,23.39,z-3.94,z+3.94,stone)
-    }
-    for(const z of [300,406]){
-      for(let j=0;j<17;j++){
-        const front=mir?242.56:114.44
-        const u=z+.68+j*4.48
-        rail(front,5.62,u,front,21.28,u,silver,.11)
-      }
-    }
     for(const z of [382,464]){
       for(let j=0;j<=10;j++){
         const x=start+.5+j*3.7
@@ -142,40 +239,12 @@ function halls() {
       box(start+16.68,start+21.92,3.37,3.55,z-1.77,z-.36,bronze)
     }
   }
-  // Stone cheeks follow the existing two flights of stairs in the plaza.
-  for(const z of [375,386,394,405]){
-    for(const side of [-.13,.13]){
-      panel([231,.04,z+side],[241,.04,z+side],[241,4.36,z+side],[231,.84,z+side],stone)
-    }
-    panel([231,.84,z-.13],[241,4.36,z-.13],[241,4.36,z+.13],[231,.84,z+.13],stone)
-    rail(231,.89,z,241,4.41,z,steel,.11)
-  }
-  // Lide's perforated screens stand clear of its recessed balcony edges.
-  for(const z of [300,406]){
-    for(const h of [10.1,14.4,18.7]){
-      box(239.85,242.82,h-.28,h+.26,z+.1,z+73.9,stone)
-      box(240.3,240.42,h+.26,h+1.16,z+.2,z+73.8,0x74868b)
-      rail(240.27,h+1.17,z,240.27,h+1.17,z+74,silver,.1)
-      for(let u=z+1;u<z+74;u+=2.25)rail(240.26,h+.25,u,240.26,h+1.21,u,silver,.075)
-    }
-  }
-  for(const [from,to] of [[316,373],[407,464]]){
-    for(const h of [10.88,19.43])box(239.37,240.38,h,h+.18,from,to,stone)
-    for(let j=0;j<=6;j++){
-      const z=from+j*9.5
-      box(239.42,240.34,11,19.48,z-.084,z+.084,stone)
-    }
-    for(let j=0;j<51;j++){
-      for(let k=0;k<8;k++){
-        const z=from+j*57/51, h=11.03+k*1.05
-        for(const sign of [-1,1]){
-          const za=z+(sign>0?0:.56),zb=za+.56
-          const a=h+(sign>0?0:.64), b=h+(sign>0?.64:0)
-          panel([239.46,a,za],[239.46,b,zb],[239.46,b+.31,zb],[239.46,a+.31,za],stone)
-          panel([239.46,a+.31,za],[239.46,b+.31,zb],[239.7,b+.31,zb],[239.7,a+.31,za],silver)
-        }
-      }
-    }
+  // Reflect the finished triangles across the square, reversing their winding.
+  const first=panels.length
+  plazaFacade()
+  const reflect=([x,y,z])=>[357-x,y,z]
+  for(const [a,b,c,color,ao] of panels.slice(first)){
+    panels.push([reflect(a),reflect(c),reflect(b),color,ao])
   }
   for(const z of [352,436]){
     for(const x of [66.6,96]){

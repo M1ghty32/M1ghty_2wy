@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { buildLandscape } from './landscape.js'
+import { buildLandscape } from './landscape.js?v=2'
 
 const $ = id => document.getElementById(id)
 const body = document.body
@@ -21,11 +21,18 @@ const landmarks = {
 const closeups = {
   1: ['南立面 · 铜色回纹',177,18,153,94,-8,4],
   3: ['内院 · 窗带与柱廊',81,9,462,42,169,3],
-  4: ['广场侧 · 窗屏与石阶',240,11,449,66,-52,8],
+  4: ['广场侧 · 窗屏与石阶',240,11,443,85,-48,6],
   11:['南立面 · 格栅连廊',411,9,129,81,-7,12],
   24:['西看台 · 膜结构',-154,5,36,126,75,13]
 }
 const initial = new URLSearchParams(location.search)
+const hallViews = {
+  bridge:[240,10,390,47,-81,4],
+  wing:closeups[4].slice(1),
+  court:closeups[3].slice(1)
+}
+const hallDefault = {3:'court',4:'wing'}
+let shot = Object.hasOwn(hallViews,initial.get('shot')) ? initial.get('shot') : null
 const categories = {
   library:['文化','book-open'], classroom:['教学','graduation-cap'], lab:['科研','building-2'],
   dining:['餐饮','utensils'], dorm:['住宿','bed-double'], arena:['文体','trophy'],
@@ -80,11 +87,12 @@ function rotate(enabled) {
 function view(place) {
   const aspect = innerWidth/innerHeight
   if (detailed) {
-    const [,x,y,z,r,angle,pitch] = closeups[place.id]
-    const scale = place.id===3 ? 1 : Math.min(1.6,Math.max(1,.65/aspect))
-    const target = new THREE.Vector3(x,y,z)
-    if (place.id===4) target.z+=Math.min(12,(scale-1)*30)
-    return {target,radius:r*scale,theta:angle*deg,phi:(90-pitch)*deg}
+    const [x,y,z,r,angle,pitch] = shot ? hallViews[shot] : closeups[place.id].slice(1)
+    const mirror = shot && (shot==='court' ? place.id===4 : place.id===3)
+    const scale = shot==='court' ? 1 : Math.min(1.85,Math.max(1,(shot==='bridge' ? .81 : .65)/aspect))
+    const target = new THREE.Vector3(mirror ? 357-x : x,y,z)
+    if (shot==='wing') target.z+=Math.min(20,(scale-1)*51)
+    return {target,radius:r*scale,theta:(mirror?-angle:angle)*deg,phi:(90-pitch)*deg}
   }
   let [,radius,angle,pitch,y] = landmarks[place.id] || ['',place.kind ? 203 : 175,-29,place.kind ? 32 : 48,place.kind ? 9 : 1]
   const target = new THREE.Vector3(place.x,y,place.z)
@@ -123,10 +131,24 @@ function fly(to, duration=1080) {
   }
   requestDraw()
 }
+function syncLocation() {
+  const url = new URL(location.href)
+  const light = ['day','sunset','night'][Number(body.dataset.time || 0)]
+  const params = {place:current.id,view:detailed?'detail':null,shot,light}
+  for(const [key,value] of Object.entries(params)){
+    if(value===null) url.searchParams.delete(key)
+    else url.searchParams.set(key,value)
+  }
+  if(url.href!==location.href) history.replaceState(history.state,'',url)
+}
 function navigate(id, duration, close=false) {
   current = pick(id)
   manual = false
   detailed = Boolean(world && closeups[id] && close)
+  shot = detailed && hallDefault[id] ? shot || hallDefault[id] : null
+  $('angles').hidden = !shot
+  $('subtitle').hidden = Boolean(shot)
+  for(const el of $('angles').children) pressed(el,el.dataset.shot===shot)
   const button = $('detail')
   button.hidden = !world || !closeups[id]
   button.setAttribute('aria-label',detailed?'返回地标全景':'查看地标近景')
@@ -143,6 +165,7 @@ function navigate(id, duration, close=false) {
   body.classList.toggle('overhead',id!==1)
   body.classList.remove('moving')
   if (world) {
+    if(duration!==0) syncLocation()
     controls.minDistance=detailed ? 27 : 66
     fly(view(current),duration)
     $('overview').setAttribute('aria-label', id ? '全校鸟瞰' : '返回图书馆')
@@ -402,6 +425,12 @@ function initControls() {
   })
   $('home').onclick = () => navigate(current.id,undefined,detailed)
   $('detail').onclick = () => navigate(current.id,850,!detailed)
+  for(const button of $('angles').children){
+    button.onclick = () => {
+      shot = button.dataset.shot
+      navigate(current.id,900,true)
+    }
+  }
   $('overview').onclick = () => navigate(current.id ? 0 : 1,1420)
   $('zoom-in').onclick = () => zoom(.72)
   $('zoom-out').onclick = () => zoom(1.39)
@@ -424,6 +453,7 @@ function initControls() {
       world.setSun(index)
       for(const btn of $('light').children) pressed(btn,btn===button)
       body.dataset.time = index
+      if(body.classList.contains('ready')) syncLocation()
       requestDraw()
     }
   })
@@ -434,8 +464,8 @@ function initControls() {
     requestDraw()
   })
   preparePins()
-  current = pick(Number(initial.get('place')) || 1)
-  if (!current.id) current=pick(1)
+  const place = initial.get('place')
+  current = place==='0' ? overview : places.find(p=>p.id===Number(place)) || pick(1)
   detailed = Boolean(closeups[current.id] && initial.get('view')==='detail')
   const light = ['day','sunset','night'].indexOf(initial.get('light'))
   if (light>0) $('light').children[light].click()

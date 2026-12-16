@@ -42,28 +42,46 @@ async function buildHead() {
   const expressions = new Float32Array(position.count * 4);
   const eyelids = new Float32Array(position.count * 3);
   const gaussian = (x,y) => Math.exp(-.5 * (x*x + y*y));
+  const smooth = T.MathUtils.smoothstep;
+  // Smooth the quantized depths before computing normals. Ease the abrupt
+  // drop from the fitted cheek to the ears and neck at oblique angles.
+  const depth = new Float32Array(position.count);
+  for (let i=0;i<depth.length;i++) depth[i]=(data[i*4]-128)/3;
+  const pass = new Float32Array(depth.length);
+  for (let i=0;i<depth.length;i++) {
+    const x=i%width;
+    pass[i] = x<2 || x>=width-2 ? depth[i] :
+      (depth[i-2]+4*depth[i-1]+6*depth[i]+4*depth[i+1]+depth[i+2])/16;
+  }
   for (let i = 0; i < position.count; i++) {
     const px = uv.getX(i) * 1199;
     const py = (1 - uv.getY(i)) * 1312;
     const x = (px - 605) / 8.64 + (data[i*4+1]-128)/25;
     const y = (526 - py) / 8.64 + (data[i*4+2]-128)/25;
-    position.setXYZ(i, x, y, (data[i*4]-128)/3);
+    const z = i<2*width || i>=depth.length-2*width ? pass[i] :
+      (pass[i-2*width]+4*pass[i-width]+6*pass[i]+4*pass[i+width]+pass[i+2*width])/16;
+    const jaw = 31 - 12*smooth(-y,15,51);
+    const contour = smooth(Math.abs(x),jaw-8,jaw+4)*smooth(y,-58,-37)*(1-smooth(y,12,25));
+    const sideDepth = -5-.94*Math.max(0,Math.abs(x)-jaw+7);
+    const sculpt = z + contour*.87*Math.max(0,sideDepth-z);
     const side = Math.sign(x);
-    const corner = gaussian((Math.abs(x)-10.7)/5.2, (y+29.5)/4.8);
-    const cheek = gaussian((Math.abs(x)-18)/7, (y+10)/6);
+    const corner = gaussian((Math.abs(x)-11.6)/5.8, (py-810)/56);
+    const cheek = gaussian((Math.abs(x)-17)/7, (y+11)/7.6);
     const brow = gaussian((Math.abs(x)-15)/7.5, (y-9)/3.7);
-    expressions.set([side * corner, corner, cheek, brow], i * 4);
+    const mouth = gaussian((px-605)/67,(py-828)/70);
+    expressions.set([mouth, corner, cheek, brow], i * 4);
 
     // Converge both lids on a curved lash line, keeping the eye corners fixed.
-    const eyeX = (px - (x < 0 ? 470 : 732)) * side;
-    const eyeY = py - (x < 0 ? 526 : 524);
-    const arc = 1 - ((eyeX - 3) / 61) ** 2;
-    const line = 13 - .105 * eyeX;
-    const edge = T.MathUtils.smoothstep(arc, -.12, .36);
-    const close = T.MathUtils.clamp(eyeY-line, -35 * Math.max(0,arc), 5 * Math.max(0,arc));
-    const blink = close * edge * (1-T.MathUtils.smoothstep(Math.abs(eyeY), 24, 71));
-    const gaze = edge * (1-T.MathUtils.smoothstep(Math.abs(eyeY), 5, 23));
-    eyelids.set([blink / 8.64, gaze, side], i*3);
+    const eyeX = (px - (x < 0 ? 471 : 732)) * side;
+    const eyeY = py - (x < 0 ? 525 : 524);
+    const u = eyeX/63;
+    const arc = Math.max(0,1-u*u);
+    const line = 10 - 7*u + 2*arc;
+    const close = T.MathUtils.clamp(eyeY-line,-27*arc,6*arc);
+    const blink = close * (1-smooth(Math.abs(eyeY),26,69));
+    const socket = gaussian(eyeX/31,eyeY/21);
+    eyelids.set([blink/8.64,socket,side],i*3);
+    position.setXYZ(i,x,y,sculpt + socket*.95);
   }
   mesh.setAttribute('expression', new T.BufferAttribute(expressions, 4));
   mesh.setAttribute('eyelid', new T.BufferAttribute(eyelids, 3));
@@ -71,80 +89,143 @@ async function buildHead() {
   return mesh;
 }
 
-const headVertex = `
+const articulation = `
   attribute vec4 expression;
   attribute vec3 eyelid;
   uniform vec2 gaze, blink, turn;
   uniform float smile, lift, speech;
+  mat3 orientation() {
+    float neck = smoothstep(-85., -34., position.y);
+    vec2 c = cos(turn*neck), s = sin(turn*neck);
+    return mat3(c.x,-s.x*s.y,-s.x*c.y, 0.,c.y,-s.y, s.x,c.x*s.y,c.x*c.y);
+  }
+  vec3 animateFace(mat3 pose) {
+    vec3 p = position;
+    float side = eyelid.z;
+    float shut = side < 0. ? blink.x : blink.y;
+    float grin = smile*(1.-side*.105);
+    float wink = blink.x-blink.y;
+    p.y += eyelid.x * shut;
+    p.y += gaze.y * .27 * (1.-shut) * eyelid.y;
+    p.z += eyelid.y * (.27 * shut - dot(gaze,gaze)*.1);
+    p.x += side * expression.y * 1.94 * grin;
+    p.y += (expression.y * 3.36 + expression.z * 1.52) * grin;
+    p.y += expression.w * (lift*(1.+.16*side) + side*wink*.96);
+    p.z += (expression.z * 1.58 - expression.y * 1.15) * grin;
+    float lower = smoothstep(804.,817.,(1.-uv.y)*1312.);
+    float open = speech * 1.62 + smile*.33;
+    p.y -= open * (lower-.22) * expression.x;
+    p.z += (.32*speech - .61*smile) * expression.x;
+    vec2 chin = (p.xy-vec2(0.,-43.))/14.;
+    p.y -= speech * .8 * exp(-dot(chin,chin));
+    p.z += 17.;
+    return pose*p;
+  }
+`;
+
+const headVertex = `
+  ${articulation}
   varying vec2 st;
   varying vec3 surface, n;
+  varying float lidTravel;
   void main() {
     st = uv;
-    vec3 p = position;
-    float shut = eyelid.z < 0. ? blink.x : blink.y;
-    p.y += eyelid.x * shut;
-    p.xy += gaze * vec2(1.22, .52) * (1.-shut) * eyelid.y;
-    p.z += eyelid.y * (.34 * shut - dot(gaze,gaze)*.18);
-    p.x += expression.x * 1.55 * smile;
-    p.y += (expression.y * 2.55 + expression.z * 1.25) * smile + expression.w * lift;
-    p.z += (expression.z * 1.3 - expression.y * 1.2) * smile;
-    vec2 chin = (p.xy-vec2(0.,-37.))/vec2(13.,8.);
-    p.y -= speech * exp(-dot(chin,chin)) * 1.5;
-    float neck = smoothstep(-85., -34., p.y);
-    float yaw = turn.x * neck;
-    float pitch = turn.y * neck;
-    p.z += 17.;
-    p.xz = mat2(cos(yaw),-sin(yaw),sin(yaw),cos(yaw)) * p.xz;
-    p.yz = mat2(cos(pitch),-sin(pitch),sin(pitch),cos(pitch)) * p.yz;
-    n = normal;
-    n.xz = mat2(cos(yaw),-sin(yaw),sin(yaw),cos(yaw)) * n.xz;
-    n.yz = mat2(cos(pitch),-sin(pitch),sin(pitch),cos(pitch)) * n.yz;
-    surface = p;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.);
+    mat3 pose = orientation();
+    surface = animateFace(pose);
+    n = pose * normal;
+    lidTravel = eyelid.x * 8.64 * (eyelid.z < 0. ? blink.x : blink.y);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(surface,1.);
   }
 `;
 
 const headFragment = `
   uniform sampler2D alloy, glyphs;
-  uniform float clock, pulse, code, opening, density;
-  uniform vec2 gaze, blink;
+  uniform float clock, pulse, code, opening, density, speech, smile;
+  uniform vec2 gaze, blink, turn;
   uniform vec3 cursor;
   uniform vec3 mode;
   varying vec2 st;
   varying vec3 surface, n;
+  varying float lidTravel;
   float hash(vec2 p) {
     vec3 a = fract(p.xyx * vec3(.1031,.103,.0973));
     a += dot(a,a.yzx+33.33);
     return fract((a.x+a.y)*a.z);
   }
+  // Sample a rotating spherical iris through the opening between the lids.
+  // Surface highlights follow the light independently of the pupil.
+  vec3 cornea(vec2 pixel, vec3 skin) {
+    bool left = pixel.x<605.;
+    vec2 eye = pixel-(left ? vec2(471.,525.) : vec2(732.,524.));
+    float u = eye.x*(left?-1.:1.)/63.;
+    float upper = -14.+19.*u*u-7.*u;
+    float lower = 16.-11.*u*u-7.*u;
+    float gap = min(eye.y-upper,lower-eye.y);
+    float shut = left ? blink.x : blink.y;
+    vec2 xy = vec2(eye.x,lidTravel-eye.y)/68.;
+    vec3 sphere = vec3(xy,sqrt(max(.001,1.-dot(xy,xy))));
+    vec2 aim = gaze*vec2(.31,.17)-turn*.38;
+    vec3 axis = normalize(vec3(aim,1.));
+    float radius = length(cross(sphere,axis))*2.77;
+    vec2 delta = sphere.xy-axis.xy;
+    float angle = atan(delta.y,delta.x+.00001);
+    float fiber = .5+.25*sin(angle*38.+radius*5.)+.25*sin(angle*71.-radius*7.);
+    float pupil = .43+.036*sin(clock*1.6)+.07*opening;
+    float glow = exp(-pow(abs(radius-.78)*7.,2.));
+    vec3 amber = vec3(.95,.46,.12);
+    vec3 iris = vec3(.037,.026,.024) + amber*(.33+.38*fiber+.21*glow)
+      *smoothstep(pupil-.04,pupil+.04,radius)*(1.-smoothstep(.74,.99,radius));
+    iris += amber*(.28+.55*opening)*glow*step(.19,fract(angle*1.91+clock*.13));
+    vec3 sclera = vec3(.59,.56,.53)*(.62-.35*abs(u));
+    vec3 eyeColor = mix(iris,sclera,smoothstep(.94,1.07,radius));
+    eyeColor *= .36+.64*smoothstep(-2.,23.,eye.y-upper);
+    vec2 spot = sphere.xy-aim*.69-vec2(-.088,.09);
+    eyeColor += vec3(.89,.95,1.)*(exp(-dot(spot,spot)*250.)*1.17+
+      exp(-dot(spot+vec2(-.18,.18),spot+vec2(-.18,.18))*840.)*.48);
+    return mix(skin,eyeColor,smoothstep(-2.,2.,gap)*(1.-smoothstep(.68,1.,shut)));
+  }
+  float segment(vec2 p, vec2 a, vec2 b) {
+    vec2 ab=b-a;
+    return length(p-a-ab*clamp(dot(p-a,ab)/dot(ab,ab),0.,1.));
+  }
   void main() {
+    vec2 pixel=vec2(st.x*1199.,(1.-st.y)*1312.);
     vec3 pigment = texture2D(alloy, st).rgb;
     float gray = dot(pigment, vec3(.28,.56,.16));
     float metal = smoothstep(.025,.18,gray);
     float fade = smoothstep(.003,.21,st.y);
     float edge = smoothstep(.12,.43,abs(st.x-.5));
-    float rim = pow(1.-clamp(n.z,0.,1.),2.);
+    vec3 normal = normalize(n);
+    float rim = pow(1.-clamp(normal.z,0.,1.),2.);
     vec3 warm = vec3(1.,.265,.045);
     vec3 steel = vec3(.89,.945,1.);
     vec3 base = mix(gray * steel, pigment, .50);
     base += max(pigment.r - pigment.b,0.) * warm * 1.28;
     vec3 key = normalize(vec3(-.37+.42*gaze.x,.4+.24*gaze.y,.87));
-    float specular = pow(max(0.,dot(normalize(n),key)),21.);
+    float specular = pow(max(0.,dot(normal,key)),21.);
     base += metal * (.13*rim + .16*specular) * steel;
     float sheen = exp(-.085*abs(surface.x - surface.y*.28 - 43.*gaze.x));
     base += warm * (.13*sheen*metal) * (rim+.18);
+    if(abs(pixel.y-525.)<38. && abs(abs(pixel.x-602.)-131.)<73.) {
+      base = cornea(pixel,base);
+    }
+    vec2 lip = (pixel-vec2(605.,810.))/vec2(96.,5.);
+    float part = (1.-smoothstep(.52,1.,abs(lip.x)))*(1.-smoothstep(.19,.9,abs(lip.y)));
+    base *= 1.-part*(.74*speech+.18*smile);
     float scan = abs(surface.y - (68.-mod(clock*35.+50.,155.)));
     float wave = abs(length(surface.xy)-pulse*94.);
-    vec2 cell = vec2(st.x*192., st.y*210.);
+    vec2 cell = st*vec2(192.,210.);
     vec2 footprint = fwidth(cell);
     float blur = smoothstep(.28,.8,max(footprint.x,footprint.y));
     float dots = mix(1.-smoothstep(.13,.50,length(fract(cell)-.5)),.37,blur);
     float stipple = smoothstep(.04,.33,abs(st.x-.41)+.12*(1.-st.y));
-    float cover = mode.x * stipple;
+    float feature = 1.-smoothstep(.0,45.,abs(pixel.y-525.)+max(0.,abs(pixel.x-602.)-162.));
+    float cover = mode.x * stipple * (1.-feature*.76) * smoothstep(.12,.73,normal.z);
     vec3 lights = mix(base,base*(.34+1.22*dots),cover);
     lights += cover * (rim+.12) * dots * metal * .56;
-    float stripes = .25+.85*smoothstep(-.2,.8,cos(st.y*1040.));
-    vec3 wire = gray * steel * stripes + warm * (exp(-.21*scan)*.52+exp(-1.6*scan)) * metal;
+    float level = (surface.y+.21*surface.z)*.52;
+    float line = 1.-smoothstep(.0,max(.085,fwidth(level)),abs(fract(level)-.5));
+    vec3 wire = steel * (gray*.47+line*(.13+.85*gray)+rim*.13) + warm * (exp(-.21*scan)*.52+exp(-1.6*scan)) * metal;
     lights = mix(lights,wire,mode.z);
     lights += (mode.y * .11 * rim + exp(-.46*wave)*.32) * metal * warm;
     float focus = length(surface.xy-cursor.xy);
@@ -166,22 +247,27 @@ const headFragment = `
       lights = mix(lights,encoded,type);
       lights += (exp(-.31*abs(front))*1.22*opening + cursor.z*ray*.32)*warm*metal;
     }
-    // Keep the iris light registered to the moving eyelids.
-    vec2 eye = (st-vec2(st.x<.5?.392:.611,.600))*vec2(139.,152.);
-    float openEye = 1.-(st.x<.5?blink.x:blink.y);
-    float iris = exp(-dot(eye,eye)*.48);
-    lights += openEye*iris*warm*(.32+.24*opening+.17*cos(clock*2.6));
-    vec2 glint = eye-vec2(-.44,.32)+gaze*.43;
-    lights += steel*openEye*exp(-dot(glint,glint)*11.)*.83;
+    // The cheek plates light up along the machined seams on the alloy.
+    vec2 cheek=vec2(abs(pixel.x-600.),pixel.y);
+    if(cheek.x>162. && cheek.y>515. && cheek.y<922.) {
+      vec2 joint=vec2(274.,620.);
+      float seam=min(segment(cheek,vec2(282.,522.),joint),
+                     segment(cheek,joint,vec2(231.,673.)));
+      seam=min(seam,segment(cheek,vec2(231.,673.),vec2(184.,877.)));
+      float charge=exp(-abs(cheek.y-915.+mod(clock*139.,770.))*.022);
+      float flash=exp(-abs(cheek.y-537.-pulse*459.)*.014);
+      float energy=.11+charge*.87+flash+mode.z*.37+opening*.29;
+      lights += warm * energy * (exp(-seam*.52)+.18*exp(-seam*.094))*(1.-code*.7);
+    }
     float cut = smoothstep(.0,.075,st.y) * smoothstep(0.,.035,1.-st.y);
     gl_FragColor = vec4(lights, fade * cut * (1.-.4*cover*edge) * smoothstep(.001,.082,gray));
   }
 `;
 
-// A second, independent point cloud sheds fragments from the moving silhouette.
+// Seed each fragment on the animated mesh before applying drift.
 function makeCloud(mesh, uniforms) {
-  const {position, uv} = mesh.attributes;
-  const points = [], source = [], random = [];
+  const {position, uv, expression, eyelid} = mesh.attributes;
+  const points = [], source = [], random = [], faces = [], lids = [];
   let seed = 81;
   const rand = () => (seed = (Math.imul(1664525,seed)+1013904223)>>>0) / 4294967296;
   for (let i = 0; i < 42000; i++) {
@@ -190,17 +276,21 @@ function makeCloud(mesh, uniforms) {
     if (y < -80 || Math.abs(x) > 54 || (Math.abs(x)<19 && rand()>.09)) continue;
     points.push(x,y,position.getZ(index));
     source.push(uv.getX(index), uv.getY(index));
+    faces.push(expression.getX(index),expression.getY(index),expression.getZ(index),expression.getW(index));
+    lids.push(eyelid.getX(index),eyelid.getY(index),eyelid.getZ(index));
     random.push(rand(), rand(), rand());
   }
   const dust = new T.BufferGeometry();
   dust.setAttribute('position', new T.Float32BufferAttribute(points,3));
   dust.setAttribute('uv', new T.Float32BufferAttribute(source,2));
+  dust.setAttribute('expression', new T.Float32BufferAttribute(faces,4));
+  dust.setAttribute('eyelid', new T.Float32BufferAttribute(lids,3));
   dust.setAttribute('randoms', new T.Float32BufferAttribute(random,3));
   return new T.Points(dust, new T.ShaderMaterial({
     uniforms, transparent:true, depthWrite:false, depthTest:false, blending:T.AdditiveBlending,
     vertexShader:`
       uniform sampler2D alloy;
-      uniform vec2 turn, gaze;
+      ${articulation}
       uniform float clock, size, pulse, opening, code, intensity;
       uniform vec3 cursor;
       uniform vec3 mode;
@@ -208,13 +298,12 @@ function makeCloud(mesh, uniforms) {
       varying vec4 tint;
       varying float token;
       void main() {
-        vec3 p = position;
-        float edge = smoothstep(10.,36.,abs(p.x));
+        vec3 p = animateFace(orientation());
+        float edge = smoothstep(10.,36.,abs(position.x));
         float t = fract(randoms.x + clock*(.045+.075*randoms.y));
         float drift = t*t*(.2+randoms.z)*edge;
         float burst = exp(-.085*abs(length(p.xy)-pulse*94.));
         float spread = drift*(.1+.9*mode.x+mode.z*.28) + burst * .31;
-        p.xy += turn * (p.z + 17.) * smoothstep(-85., -34., p.y);
         float glyph = step(.927,randoms.z)*max(opening,code);
         float launch = code*(.38+.62*opening)*intensity;
         p.x += sign(p.x)*drift*launch*(42.+98.*randoms.y);
@@ -300,11 +389,13 @@ async function start() {
   const pointer = new T.Vector2();
   const probe = new T.Vector3();
   const target = new T.Vector2();
+  const focus = new T.Vector2();
   const turn = new T.Vector2();
   const look = new T.Vector3(1,0,0);
   let codeMode = false, codeAmount = 0;
   let active = true, paused = false, lost = false, raf = 0;
   let time = 0, last = 0, nextBlink = 2.8, hello = -20, wink = -20, lastMove = -20;
+  let nextLook = 0, glance = 0, nextSmile = 3, idleSmile = -20;
   let stillSmile = false, drag, dragged = false;
 
   function requestFrame() {
@@ -334,35 +425,60 @@ async function start() {
     if (time-nextBlink > .25) nextBlink = time + 2.5 + Math.random()*3.3;
     const pulse = time-hello;
     const wave = (t,width) => Math.exp(-((t/width)**2));
-    const idle = .42*wave(Math.sin(time*.47-.8),.36);
+    if (time>=nextSmile && !boot) {
+      idleSmile=time+.76;
+      nextSmile=time+5.9+Math.random()*6;
+    }
+    const idle = .12+.38*wave(time-idleSmile,.94);
     const smile = stillSmile ? 1 : Math.max(idle,T.MathUtils.smoothstep(pulse,0,.32) * (1-T.MathUtils.smoothstep(pulse,1.1,2.15)));
-    const blink = wave(time-nextBlink,.077);
-    uniforms.blink.value.set(Math.max(blink,wave(time-wink-.25,.138)), blink);
-    uniforms.speech.value = boot?.revealed ? opening*(.51+.37*Math.sin(time*17)+.12*Math.sin(time*32)) : 0;
+    const blink = wave(time-nextBlink,time<nextBlink ? .064 : .105);
+    const squint = smile*.15;
+    uniforms.blink.value.set(Math.max(squint,blink,wave(time-wink-.23,.162)),Math.max(squint,blink));
+    // Six mouth beats for the silent greeting, separated by a brief pause.
+    const word = boot ? boot.elapsed-2.7 : -20;
+    uniforms.speech.value = opening*(.6*wave(word-.1,.07)+.96*wave(word-.29,.1)
+      +.74*wave(word-.67,.085)+.47*wave(word-.86,.09)+.87*wave(word-1.08,.095)+.57*wave(word-1.32,.12));
     uniforms.pulse.value = pulse;
     uniforms.smile.value = smile;
     uniforms.lift.value = smile * 1.1 + .34*Math.sin(time*1.24) + .55*wave(pulse-.21,.21);
     const tracking = 1 - T.MathUtils.smoothstep(time - lastMove,2,4);
-    const sweep = boot ? Math.sin(boot.elapsed*1.55-1.2)*opening : 0;
     const intensity = uniforms.intensity.value;
-    target.set(-.1 + Math.sin(time*.86)*.35 + .62*sweep,.21*Math.sin(time*1.2))
-      .multiplyScalar(intensity).lerp(pointer,tracking);
-    probe.z = tracking * (1-T.MathUtils.smoothstep(time-lastMove,.4,1.3));
+    const response = Math.min(pulse,time-wink);
+    const reveal = T.MathUtils.smoothstep(response,0,.17) * (1-T.MathUtils.smoothstep(response,1.05,1.77));
+    uniforms.code.value *= 1-reveal;
+    if (time>=nextLook) {
+      // Alternate between a short glance and eye contact. The neck follows later.
+      const away=glance++%2===0;
+      if (away) focus.set((glance%4===1?-1:1)*(.43+Math.random()*.33),Math.random()*.46-.23);
+      else focus.set(-.07,.052);
+      nextLook=time+(away?1.1:2.3)+Math.random()*1.1;
+    }
+    if (boot) {
+      target.set(-.71+.99*T.MathUtils.smoothstep(boot.elapsed,.64,1.22)
+        -.28*T.MathUtils.smoothstep(boot.elapsed,2.06,2.38),-.39+.42*T.MathUtils.smoothstep(boot.elapsed,.48,1.36));
+    } else {
+      target.copy(focus);
+    }
+    target.x+=.032*Math.sin(time*3.1);
+    target.y+=.041*Math.sin(time*2.3);
+    target.multiplyScalar(intensity).lerp(pointer,tracking);
+    target.multiplyScalar(1-.91*wave(pulse-.56,.68));
+    probe.z = tracking * (1-reveal) * (1-T.MathUtils.smoothstep(time-lastMove,.4,1.3));
     uniforms.cursor.value.lerp(probe,1-Math.exp(-12*dt));
     if (drag && dragged) {
       uniforms.turn.value.lerp(turn, paused ? 1 : 1-Math.exp(-18*dt));
       uniforms.gaze.value.lerp(target.set(turn.x*1.6,turn.y*2.4),paused ? 1 : 1-Math.exp(-14*dt));
     } else {
-      uniforms.gaze.value.lerp(target, 1-Math.exp(-16*dt));
-      target.set(target.x*.26-.04, target.y*.15 + .01 - .10*wave(pulse-.25,.19));
-      uniforms.turn.value.lerp(target,1-Math.exp(-5.7*dt));
+      uniforms.gaze.value.lerp(target, 1-Math.exp(-22*dt));
+      target.set(target.x*.28-.024, target.y*.15+.012-.111*wave(pulse-.29,.2)+.038*wave(pulse-.61,.29));
+      uniforms.turn.value.lerp(target,1-Math.exp(-4.65*dt));
     }
     uniforms.mode.value.lerp(look,paused ? 1 : 1-Math.exp(-10*dt));
     uniforms.clock.value = time;
     dial.rotation.z = uniforms.turn.value.y * 1.45 + .065*Math.sin(time*.47) + .35*uniforms.code.value;
     dial.position.x = uniforms.turn.value.x * -8;
     scene.position.y = .94*Math.sin(time*1.68)*intensity;
-    scene.rotation.z = (.024*Math.sin(time*.76) + .05*smile)*intensity;
+    scene.rotation.z = (.019*Math.sin(time*.76) + .055*smile - .042*wave(time-wink-.29,.26))*intensity;
     renderer.render(scene,camera);
     if (!paused) requestFrame();
   }
