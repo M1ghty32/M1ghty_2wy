@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f2e9">
+<title>学习通题库 · 期末复习刷题</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f3a5f'/%3E%3Ctext x='32' y='42' font-size='26' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23ffffff'%3E%E9%A2%98%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f6f2e9; --card:#fffdf8; --ink:#18243a; --muted:#747b88;
+  --navy:#1f3a5f; --blue:#2f6cb0; --gold:#c39a4f; --line:#e7e0d2;
+  --ok:#1e7b45; --ok-bg:#eaf6ee; --ok-line:#bfe2cc;
+  --bad:#b3392f; --bad-bg:#fdeeee; --bad-line:#f1c9c5;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+  --mono:"SFMono-Regular","Cascadia Code","Consolas","Menlo",monospace;
+  --shadow:0 26px 60px -34px rgba(24,36,58,.42),0 2px 8px rgba(24,36,58,.04);
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(900px 520px at 108% -8%,rgba(186,208,235,.55) 0%,rgba(186,208,235,0) 60%),
+    radial-gradient(800px 480px at -12% 16%,rgba(241,222,188,.55) 0%,rgba(241,222,188,0) 58%);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;
+  padding-bottom:max(30px,env(safe-area-inset-bottom));
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent;}
+button:focus-visible{outline:2.5px solid var(--blue);outline-offset:3px;}
+.hidden{display:none !important;}
+.wrap{width:min(100% - 30px,820px);margin:0 auto;}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(246,242,233,.86);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(31,58,95,.08);padding-top:env(safe-area-inset-top);}
+.topbar-inner{width:min(100% - 30px,820px);margin:0 auto;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 4px;text-align:left;border-radius:12px;}
+.brandMark{width:36px;height:36px;border-radius:11px;background:linear-gradient(140deg,var(--navy),#2f5d8f);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;box-shadow:0 6px 14px -8px rgba(31,58,95,.7);}
+.brandText{display:flex;flex-direction:column;line-height:1.2;}
+.brandText b{font-size:14px;letter-spacing:.02em;color:var(--navy);}
+.brandText small{font-size:10.5px;color:var(--muted);letter-spacing:.06em;margin-top:2px;}
+.topRight{display:flex;align-items:center;gap:8px;}
+.ghostBtn{padding:8px 14px;border-radius:12px;border:1px solid rgba(31,58,95,.16);background:rgba(255,253,248,.7);font-size:13px;font-weight:600;color:var(--navy);transition:.16s ease;white-space:nowrap;}
+.ghostBtn:hover{border-color:var(--blue);color:var(--blue);}
+.ghostBtn:active{transform:scale(.97);}
+
+/* home */
+.hero{padding:34px 2px 8px;}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:600;display:flex;align-items:center;gap:8px;}
+.eyebrow::before{content:"";width:22px;height:1.5px;background:var(--gold);display:inline-block;}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(32px,6.6vw,46px);line-height:1.2;letter-spacing:-.01em;margin:14px 0 12px;color:var(--navy);}
+.hero h1 em{font-style:normal;color:var(--blue);background:linear-gradient(transparent 72%,rgba(195,154,79,.30) 0);padding:0 3px;}
+.lead{font-size:15px;line-height:1.8;color:#485366;margin:0 0 22px;max-width:560px;}
+.lead b{color:var(--navy);font-weight:600;}
+.stats{display:flex;gap:10px;margin:0 0 22px;flex-wrap:wrap;}
+.stats div{flex:1 1 90px;min-width:88px;background:rgba(255,253,248,.72);border:1px solid var(--line);border-radius:16px;padding:12px 16px;}
+.stats b{display:block;font-family:var(--serif);font-size:28px;line-height:1.1;color:var(--navy);}
+.stats small{font-size:11.5px;color:var(--muted);letter-spacing:.04em;}
+
+.resume{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;margin:0 0 18px;background:linear-gradient(130deg,#eaf2fb,#f4f8fd);border:1px solid #cbdcee;border-radius:18px;text-align:left;transition:.16s ease;}
+.resume:hover{border-color:var(--blue);}
+.resumeIcon{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:11px;flex:none;}
+.resumeText{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.35;}
+.resumeText b{font-size:14px;color:var(--navy);}
+.resumeText small{font-size:11.5px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.resumeArrow{font-size:12.5px;color:var(--blue);font-weight:600;white-space:nowrap;}
+
+.sectionTitle{font-size:12px;letter-spacing:.14em;color:var(--muted);font-weight:600;margin:24px 0 10px;display:flex;align-items:center;gap:10px;}
+.sectionTitle::after{content:"";flex:1;height:1px;background:var(--line);}
+
+.subjCard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px;margin-bottom:10px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 22px -20px rgba(24,36,58,.4);transition:.18s ease;}
+.subjCard:hover{transform:translateY(-1px);border-color:#c7d5e6;box-shadow:0 14px 30px -22px rgba(24,36,58,.5);}
+.subjCard:active{transform:scale(.992);}
+.subjIcon{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:#eef3f9;color:var(--blue);font-weight:700;font-size:15px;font-family:var(--serif);}
+.subjText{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.4;}
+.subjText b{font-size:16px;color:var(--navy);font-weight:600;}
+.subjText small{font-size:12px;color:var(--muted);margin-top:3px;}
+.subjArrow{font-size:18px;color:#a9b4c4;}
+.subjCard.primary{background:linear-gradient(135deg,#1f3a5f 0%,#28527f 58%,#2f6cb0 125%);border-color:transparent;color:#fff;box-shadow:0 22px 44px -26px rgba(31,58,95,.8);}
+.subjCard.primary .subjIcon{background:rgba(255,255,255,.14);color:#fff;}
+.subjCard.primary .subjText b{color:#fff;}
+.subjCard.primary .subjText small{color:rgba(255,255,255,.72);}
+.subjCard.primary .subjArrow{color:rgba(255,255,255,.8);}
+.hint{font-size:12px;line-height:1.75;color:var(--muted);margin:18px 2px 0;}
+.sitefoot{font-size:11px;color:#9a968d;text-align:center;margin:26px 0 0;letter-spacing:.03em;}
+
+/* subject / chapter list */
+.pageHead{padding:26px 2px 6px;}
+.pageHead h2{font-family:var(--serif);font-size:clamp(24px,5vw,34px);color:var(--navy);margin:10px 0 4px;line-height:1.25;}
+.pageHead p{font-size:13.5px;color:var(--muted);margin:6px 0 0;line-height:1.6;}
+.chapList{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+.chapCard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:15px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);transition:.16s ease;box-shadow:0 8px 22px -22px rgba(24,36,58,.5);}
+.chapCard:hover{border-color:#c7d5e6;}
+.chapNo{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;background:#eef3f9;color:var(--blue);font-weight:700;font-family:var(--mono);font-size:14px;}
+.chapBody{flex:1;min-width:0;}
+.chapBody b{display:block;font-size:15px;color:var(--navy);font-weight:600;line-height:1.4;}
+.chapBody small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;}
+.chapMeta{font-size:12px;color:var(--muted);text-align:right;line-height:1.5;white-space:nowrap;}
+.chapMeta b{color:var(--ok);font-size:13px;}
+.arrowRight{color:#a9b4c4;font-size:18px;flex:none;}
+
+/* quiz */
+.quizbar{margin:18px 0 12px;}
+.progressTrack{height:6px;border-radius:99px;background:#e8e1d3;overflow:hidden;}
+#progressFill{display:block;height:100%;width:2%;border-radius:99px;background:linear-gradient(90deg,var(--blue),#5a9ad6);transition:width .3s cubic-bezier(.3,.7,.3,1);}
+.quizmeta{display:flex;justify-content:space-between;gap:10px;margin-top:9px;font-size:12px;color:var(--muted);letter-spacing:.04em;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);}
+.qcard{padding:clamp(18px,4.2vw,32px);}
+.qcardHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.qheadRight{display:flex;align-items:center;gap:8px;}
+.hintBtn{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;border:1px solid #e3c98f;background:#fdf6e6;color:#8a6524;font-size:11.5px;font-weight:600;letter-spacing:.04em;transition:.16s ease;white-space:nowrap;}
+.hintBtn::before{content:"\2726";font-size:11px;}
+.hintBtn:hover{background:#fbf0d6;border-color:#d9b96b;}
+.hintBtn.on{background:#eef3fa;border-color:#c9dbef;color:#2d5f96;}
+.hintBtn.on::before{content:"\2713";}
+.chip{font-size:11.5px;padding:4px 10px;border-radius:999px;letter-spacing:.06em;font-weight:600;background:#eef2f8;color:#2d5f96;}
+.chip.t-judge{background:#f5eee0;color:#8a6524;}
+.chip.t-multiple{background:#edf4ea;color:#4a6a39;}
+.chip.t-blank{background:#f1eef8;color:#5a4a89;}
+.chip.t-subjective,.chip.t-case,.chip.t-sql{background:#f7ecec;color:#8a3b33;}
+.chip.t-code{background:#eaf1f8;color:#2d5f96;}
+.codeblock{margin:0 0 14px;padding:12px 14px;background:#f3f6fa;border-left:3px solid #5a8fc8;border-radius:0 10px 10px 0;font-family:var(--mono);font-size:12.6px;line-height:1.7;color:#1e2a3a;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;}
+.qcounter{font-size:11.5px;color:#9a968d;letter-spacing:.05em;}
+.qtext{font-family:var(--serif);font-size:clamp(18px,4vw,21px);font-weight:700;line-height:1.72;color:var(--navy);margin:0 0 16px;word-break:break-word;white-space:pre-wrap;}
+.qtext.longtext{font-family:var(--sans);font-size:15.5px;font-weight:500;line-height:1.9;color:#263246;}
+
+.options{display:flex;flex-direction:column;gap:9px;}
+.option{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;padding:13px 14px;border-radius:15px;border:1.5px solid var(--line);background:#fffefa;transition:border-color .16s ease,background .16s ease,transform .1s ease;color:var(--ink);}
+.option:hover{border-color:#a9c3e0;background:#fff;}
+.option:active{transform:scale(.994);}
+.option .bullet{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f1ebdf;color:#5d6674;font-size:12.5px;font-weight:700;font-family:var(--mono);margin-top:1px;transition:.16s ease;}
+.option .label{flex:1;font-size:15px;line-height:1.65;padding-top:1px;word-break:break-word;}
+.option .mark{flex:none;width:20px;text-align:center;font-size:15px;font-weight:700;line-height:28px;}
+.option.correct{border-color:var(--ok-line);background:var(--ok-bg);color:#174f30;}
+.option.correct .bullet{background:var(--ok);color:#fff;}
+.option.correct .mark{color:var(--ok);}
+.option.wrong{border-color:var(--bad-line);background:var(--bad-bg);color:#7c231c;}
+.option.wrong .bullet{background:var(--bad);color:#fff;}
+.option.wrong .mark{color:var(--bad);}
+.option.dim{opacity:.5;}
+.option.picked{border-color:var(--blue);background:#eef4fb;}
+.option.picked .bullet{background:var(--blue);color:#fff;}
+.option:disabled{opacity:1;cursor:default;}
+.option.dim:disabled{opacity:.5;}
+
+.verdict{display:flex;align-items:flex-start;gap:9px;margin-top:15px;padding:12px 14px;border-radius:13px;font-size:14px;line-height:1.6;font-weight:500;}
+.verdict.ok{background:var(--ok-bg);color:#1b693d;border:1px solid var(--ok-line);}
+.verdict.bad{background:var(--bad-bg);color:#8f2c23;border:1px solid var(--bad-line);}
+.verdict.info{background:#eef3fa;color:#2d5f96;border:1px solid #d5e2f2;}
+.vIcon{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;color:#fff;margin-top:2px;}
+.verdict.ok .vIcon{background:var(--ok);}
+.verdict.bad .vIcon{background:var(--bad);}
+.verdict.info .vIcon{background:var(--blue);}
+.verdict b{font-family:var(--mono);font-weight:700;}
+.explain{margin-top:12px;padding:13px 15px;background:#f5f8fc;border-left:3px solid var(--blue);border-radius:0 12px 12px 0;}
+.explainTitle{font-size:11.5px;letter-spacing:.14em;color:var(--blue);font-weight:700;margin-bottom:4px;}
+.explain p{margin:0;font-size:14px;line-height:1.8;color:#354155;white-space:pre-wrap;}
+
+/* blank */
+.blankRow{display:flex;align-items:center;gap:10px;margin:8px 0;}
+.blankRow label{font-size:13px;color:var(--muted);flex:none;min-width:46px;}
+.blankInput{flex:1;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fffefa;font:inherit;font-size:15px;color:var(--ink);outline:none;transition:.16s ease;min-width:0;}
+.blankInput:focus{border-color:var(--blue);}
+.blankInput:disabled{background:#f7f4ec;color:#333;}
+.blanks .primaryBtn{margin-top:10px;}
+
+/* subjective */
+.selfNote{font-size:13px;line-height:1.75;color:var(--muted);background:#f7f4ec;border-radius:12px;padding:12px 14px;margin-top:2px;}
+.answerPanel{margin-top:16px;border-top:1px dashed #d9d1c1;padding-top:14px;scroll-margin-top:76px;}
+.apTitle{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--ok);margin-bottom:8px;}
+.apTitle span{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;}
+.ansBody{font-size:14.5px;line-height:1.85;color:#2c384b;}
+.ansBody p{margin:0 0 9px;}
+.ansBody p:last-child{margin-bottom:0;}
+.ansBody u{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--blue);color:var(--navy);}
+.ansBody pre.code{margin:2px 0 10px;padding:11px 13px;background:#f3f6fa;border-left:3px solid #5a8fc8;border-radius:0 10px 10px 0;font-family:var(--mono);font-size:12.4px;line-height:1.65;color:#1e2a3a;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;}
+.ansBody p.sq{margin-top:12px;font-size:14px;color:var(--navy);}
+
+/* bottom bar */
+.bottombar{position:sticky;bottom:0;z-index:30;margin-top:16px;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(246,242,233,.97) 70%,rgba(246,242,233,0));}
+.bottombar-inner{display:flex;gap:10px;align-items:center;}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;padding:13px 18px;border-radius:14px;font-size:14.5px;font-weight:600;letter-spacing:.02em;transition:.16s ease;border:1px solid transparent;}
+.btn.primary{background:linear-gradient(135deg,#1f3a5f,#2d5f96);color:#fff;box-shadow:0 14px 28px -16px rgba(31,58,95,.75);}
+.btn.primary:hover{filter:brightness(1.07);}
+.btn.primary:active{transform:scale(.975);}
+.btn.secondary{background:var(--card);border-color:var(--line);color:var(--navy);}
+.btn.secondary:hover{border-color:#c7d5e6;}
+.btn[disabled]{opacity:.45;cursor:default;}
+.btn.small{flex:none;padding:13px 18px;}
+.btn.green{background:linear-gradient(135deg,#1e7b45,#27935a);color:#fff;box-shadow:0 14px 28px -16px rgba(30,123,69,.7);}
+
+/* result */
+.resultWrap{padding-top:22px;}
+.resultCard{padding:clamp(22px,5vw,38px);text-align:center;}
+.resultCard .eyebrow{justify-content:center;}
+.resultCard .eyebrow::before{display:none;}
+.resultCard h2{font-family:var(--serif);font-size:clamp(24px,5.4vw,34px);color:var(--navy);margin:12px 0 6px;line-height:1.3;}
+.bigScore{font-family:var(--serif);font-size:clamp(56px,14vw,80px);line-height:1.05;color:var(--navy);letter-spacing:-.02em;margin-top:10px;font-weight:700;}
+.bigScore small{font-size:.34em;color:var(--muted);font-weight:500;margin-left:4px;letter-spacing:0;}
+.scoreSub{font-size:13.5px;color:var(--muted);margin-top:6px;}
+.metrics{display:flex;gap:10px;justify-content:center;margin:20px 0 4px;flex-wrap:wrap;}
+.metric{flex:1 1 110px;max-width:200px;border:1px solid var(--line);background:#fbf8f1;border-radius:14px;padding:10px 12px;}
+.metric b{display:block;font-size:15px;color:var(--navy);font-weight:600;font-variant-numeric:tabular-nums;}
+.metric small{font-size:11px;color:var(--muted);letter-spacing:.06em;}
+.review{margin-top:16px;text-align:left;}
+.reviewTitle{font-size:12px;letter-spacing:.14em;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:10px;margin:0 0 9px;}
+.reviewTitle::after{content:"";flex:1;height:1px;background:var(--line);}
+.wrongItem{border:1px solid var(--line);background:var(--card);border-radius:14px;margin-bottom:8px;overflow:hidden;}
+.wrongItem summary{display:flex;align-items:center;gap:10px;padding:11px 13px;cursor:pointer;list-style:none;font-size:13px;line-height:1.55;color:#374254;}
+.wrongItem summary::-webkit-details-marker{display:none;}
+.badgeNum{flex:none;min-width:30px;height:26px;padding:0 7px;border-radius:8px;background:var(--bad-bg);color:var(--bad);font-family:var(--mono);font-weight:700;font-size:12px;display:grid;place-items:center;}
+.wrongStem{flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.chev{color:#a7a294;font-size:13px;transition:transform .18s ease;flex:none;}
+.wrongItem[open] .chev{transform:rotate(180deg);}
+.wrongBody{padding:2px 14px 14px 53px;font-size:13px;line-height:1.7;color:#3a4557;}
+.yourPick{font-size:12.5px;color:var(--muted);}
+.yourPick b{font-family:var(--mono);color:var(--bad);}
+.optCorrect{color:#1b693d;font-weight:500;margin:3px 0 5px;}
+.expText{margin:0;color:#4c5666;font-size:13px;line-height:1.75;white-space:pre-wrap;}
+.resultActions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0 0;}
+.resultActions .btn{flex:1 1 160px;max-width:260px;}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(24,36,58,.36);opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:60;}
+.scrim.open{opacity:1;pointer-events:auto;}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(88vw,372px);background:var(--card);z-index:70;transform:translateX(102%);transition:transform .26s cubic-bezier(.3,.75,.25,1);display:flex;flex-direction:column;box-shadow:-24px 0 60px -30px rgba(24,36,58,.5);padding-top:env(safe-area-inset-top);}
+.drawer.open{transform:none;}
+.drawerHead{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 8px;}
+.drawerHead b{font-family:var(--serif);font-size:19px;color:var(--navy);}
+.closeBtn{width:32px;height:32px;border-radius:50%;background:#f2ede3;color:#5e6674;font-size:14px;display:grid;place-items:center;}
+.legend{display:flex;flex-wrap:wrap;gap:10px 12px;padding:0 20px 12px;font-size:11px;color:var(--muted);}
+.legend span{display:inline-flex;align-items:center;gap:5px;}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;background:#ece6d9;}
+.legend i.ok{background:#bfe2cc;}
+.legend i.bad{background:#f1c9c5;}
+.legend i.seen{background:#cfe0f3;}
+.legend i.current{background:var(--navy);}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:6px 20px 24px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.gcell{aspect-ratio:1/1;border-radius:12px;background:#f5f0e5;border:1px solid transparent;font-family:var(--mono);font-size:13px;font-weight:600;color:#59606e;display:grid;place-items:center;transition:.14s ease;}
+.gcell:hover{border-color:#a9c3e0;}
+.gcell.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-line);}
+.gcell.bad{background:var(--bad-bg);color:var(--bad);border-color:var(--bad-line);}
+.gcell.seen{background:#e7f0fa;color:#2d5f96;border-color:#c9dbef;}
+.gcell.current{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 8px 16px -10px rgba(31,58,95,.9);}
+
+
+/* ---------- wrong set ---------- */
+.wrongEntry{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px;margin-bottom:10px;border-radius:18px;background:linear-gradient(135deg,#fff8ef,#fffdf8);border:1px solid #f0dcc4;box-shadow:0 8px 22px -20px rgba(24,36,58,.4);transition:.18s ease;}
+.wrongEntry:hover{transform:translateY(-1px);border-color:#e0c19c;}
+.wrongEntry .subjIcon{background:#fbe9d7;color:#b4602a;}
+.qheadRight{flex-wrap:wrap;justify-content:flex-end;}
+.markBtn{display:inline-flex;align-items:center;gap:3px;padding:4px 10px;border-radius:999px;border:1px solid #e3d3b3;background:#fdf8ec;color:#8a6524;font-size:11.5px;font-weight:600;letter-spacing:.02em;transition:.16s ease;white-space:nowrap;}
+.markBtn:hover{background:#fbf0d6;border-color:#d9b96b;}
+.markBtn.on{background:#fff1d6;border-color:#e3c98f;color:#8a5a12;}
+.wsTop{display:flex;gap:10px;margin:2px 0 6px;}
+.wsTop .btn{flex:1;}
+.wsMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.wsMeta{font-size:11px;color:var(--muted);letter-spacing:.02em;}
+.wsItem .wrongStem{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.55;color:#374254;}
+.wsOpts{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px;}
+.wsOpt{font-size:13px;line-height:1.6;padding:5px 9px;border-radius:8px;background:#f7f4ec;color:#3a4557;border:1px solid transparent;}
+.wsOpt b{font-family:var(--mono);}
+.wsOpt.wsCorrect{background:var(--ok-bg);color:#174f30;border-color:var(--ok-line);}
+.wsOpt.wsWrong{background:var(--bad-bg);color:#7c231c;border-color:var(--bad-line);}
+.wsTick{color:var(--ok);font-weight:700;}
+.wsCross{color:var(--bad);font-weight:700;}
+.wsAns{margin-top:6px;padding-top:8px;border-top:1px dashed #d9d1c1;}
+.wsAns .ansBody{font-size:13.5px;}
+.wsAns .ansBody p{margin:0 0 6px;}
+.wsBtns{display:flex;gap:8px;margin-top:12px;}
+.miniBtn{padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:#fffefa;color:var(--navy);}
+.miniBtn.primary{background:linear-gradient(135deg,#1f3a5f,#2d5f96);border-color:transparent;color:#fff;}
+.miniBtn:hover{border-color:#c7d5e6;}
+.emptyCard{padding:28px 20px;text-align:center;color:var(--muted);}
+.emptyCard p{font-size:14px;margin:0 0 14px;}
+
+@media (max-width:420px){
+  .hero{padding-top:24px;}
+  .option{padding:12px;gap:9px;}
+  .option .label{font-size:14.5px;}
+  .qcard{padding:18px 15px;border-radius:18px;}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" id="brandBtn" type="button">
+      <span class="brandMark">题</span>
+      <span class="brandText"><b>学习通题库</b><small>期末复习 · 刷题</small></span>
+    </button>
+    <div class="topRight">
+      <button id="openDrawer" class="ghostBtn hidden" type="button">答题卡</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<div id="scrim" class="scrim"></div>
+<aside id="drawer" class="drawer" aria-hidden="true">
+  <div class="drawerHead">
+    <b>答题卡</b>
+    <button class="closeBtn" id="closeDrawer" type="button">✕</button>
+  </div>
+  <div class="legend">
+    <span><i></i>未做</span>
+    <span><i class="ok"></i>答对</span>
+    <span><i class="bad"></i>答错</span>
+    <span><i class="seen"></i>已看答案</span>
+    <span><i class="current"></i>当前</span>
+  </div>
+  <div class="grid" id="grid"></div>
+</aside>
+
+<script id="quiz-data" type="application/json">[{"id":"db","name":"数据库原理与应用","short":"数据库","desc":"期末复习","chapters":[{"id":"db-final","name":"期末复习","items":[{"no":1,"q":"数据库系统的核心是（　　）","t":"single","o":[["A","数据库"],["B","数据库管理系统"],["C","数据模型"],["D","软件工具"]],"a":"B","e":"数据库管理系统（DBMS）负责数据的定义、操纵、管理和控制，是数据库系统的核心。"},{"no":2,"q":"数据库管理系统（DBMS）是（　　）","t":"single","o":[["A","数学软件"],["B","应用软件"],["C","计算机辅助设计"],["D","系统软件"]],"a":"D","e":"DBMS 是系统软件，位于用户/应用程序与操作系统之间。"},{"no":3,"q":"DB、DBMS、DBS 三者之间的关系是（　　）","t":"single","o":[["A","DB 包括 DBMS 和 DBS"],["B","DBS 包括 DBMS 和 DB"],["C","DBMS 包括 DB 和 DBS"],["D","DBS 与 DBMS 和 DB 无关"]],"a":"B","e":"DBS（数据库系统）由 DB、DBMS、DBA、应用程序和硬件等组成，因此 DBS 包括 DB 和 DBMS。"},{"no":4,"q":"下面哪些是 DBA 的职责（　　）","t":"single","o":[["A","管理数据库资源"],["B","收集和确定有关用户的需求"],["C","为用户提供资料和培训方面的帮助"],["D","前面三个都是"]],"a":"D","e":"数据库资源管理、需求收集与确定、用户培训与资料支持均属于 DBA 的职责。"},{"no":5,"q":"下面哪个不是数据库技术的主要特点（　　）","t":"single","o":[["A","数据的结构化"],["B","数据的冗余度小"],["C","较高的数据独立性"],["D","程序的标准化"]],"a":"D","e":"数据库技术的主要特点是数据结构化、冗余度小、数据共享性高、独立性强、由 DBMS 统一管理；“程序的标准化”不属于其主要特点。"},{"no":6,"q":"在数据库中，产生数据不一致的根本原因是（　　）","t":"single","o":[["A","数据存储量太大"],["B","没有严格保护数据"],["C","未对数据进行完整性控制"],["D","数据冗余"]],"a":"D","e":"数据冗余是产生数据不一致的根本原因：重复存储的数据若更新不同步，就会产生不一致。"},{"no":7,"q":"数据库系统的三级模式结构指（　　）","t":"single","o":[["A","外模式、模式、子模型"],["B","子模型、模式、概念模式"],["C","模式、内模式、存储模式"],["D","外模式、模式、内模式"]],"a":"D","e":"数据库系统的三级模式为外模式、模式（概念/逻辑模式）和内模式（物理/存储模式）。"},{"no":8,"q":"在数据库的三级模式结构中，定义索引的组织方式属于（　　）","t":"single","o":[["A","概念模式"],["B","外模式"],["C","逻辑模式"],["D","内模式"]],"a":"D","e":"索引组织方式、存储结构和存取路径属于内模式（物理模式）。"},{"no":9,"q":"逻辑数据独立性是（　　）","t":"single","o":[["A","概念模式改变，外模式和应用程序不变"],["B","概念模式改变，内模式不变"],["C","内模式改变，概念模式不变"],["D","内模式改变，外模式和应用程序不变"]],"a":"A","e":"逻辑数据独立性：概念模式变化时，只调整外模式/模式映像，外模式和应用程序保持不变。"},{"no":10,"q":"数据存储结构的改变对应用程序的影响，称为数据库的（　　）","t":"single","o":[["A","数据的物理独立性"],["B","数据的逻辑独立性"],["C","物理结构的独立性"],["D","逻辑结构的独立性"]],"a":"A","e":"存储结构（内模式）变化不影响概念模式和应用程序，体现物理数据独立性。"},{"no":11,"q":"数据库系统的数据独立性是指（　　）","t":"single","o":[["A","不会因为数据的变化而影响应用程序"],["B","不会因为系统数据存储结构与数据逻辑结构的变化而影响应用程序"],["C","不会因为存储策略的变化而影响存储结构"],["D","不会因为某些存储结构的变化而影响其他的存储结构"]],"a":"B","e":"数据独立性指数据存储结构与逻辑结构的变化均不影响应用程序，包括物理独立性与逻辑独立性。"},{"no":12,"q":"在数据管理技术的发展过程中，经历了人工管理阶段、文件系统阶段和数据库系统阶段，数据独立性最高的是（　　）阶段","t":"single","o":[["A","数据库系统"],["B","文件系统"],["C","人工管理"],["D","数据项管理"]],"a":"A","e":"数据库系统阶段通过 DBMS 和映像机制实现数据与程序分离，数据独立性最高。"},{"no":13,"q":"E-R模型的三要素是（　　）","t":"single","o":[["A","实体、属性、实体集"],["B","实体、键、联系"],["C","实体、属性、联系"],["D","实体、域、候选键"]],"a":"C","e":"E-R 模型的三要素是实体、属性、联系。"},{"no":14,"q":"从 E-R 模型向关系模型转换时，一个 m:n 的联系转换为关系模式时，该关系模式的码由（　　）组成","t":"single","o":[["A","m 端实体关系码的属性组成"],["B","n 端实体关系码的属性组成"],["C","m 端实体关系码和 n 端实体关系码的属性组合"],["D","重新选择属性"]],"a":"C","e":"m:n 联系转换为独立关系模式，其码由 m 端和 n 端实体的码（主码）属性组合而成。"},{"no":15,"q":"在数据库设计中，当合并局部 ER 图时，学生在某一局部应用中被当作实体，而在另一局部应用中被当作属性，我们称这种现象为（　　）冲突","t":"single","o":[["A","属性冲突"],["B","命名冲突"],["C","联系冲突"],["D","结构冲突"]],"a":"D","e":"同一对象在不同局部 E-R 图中分别表现为实体和属性，属于结构冲突。"},{"no":16,"q":"概念设计的结果是（　　）","t":"single","o":[["A","一个与 DBMS 相关的概念模式"],["B","一个与 DBMS 不相关的概念模式"],["C","数据库系统的公用视图"],["D","数据库系统的数据词典"]],"a":"B","e":"概念设计得到独立于具体 DBMS 的概念模式，常用 E-R 图表示。"},{"no":17,"q":"若采用关系数据库来实现应用，在数据库设计的（　　）阶段将关系模式进行规范化处理","t":"single","o":[["A","需求分析"],["B","概念设计"],["C","逻辑设计"],["D","物理设计"]],"a":"C","e":"关系模式规范化在逻辑结构设计阶段进行。"},{"no":18,"q":"在基本的关系中，下列说法正确的是（　　）","t":"single","o":[["A","行列顺序有关"],["B","属性名允许重名"],["C","任意两个元组不允许重复"],["D","列是非同质的"]],"a":"C","e":"关系是元组的集合，任意两个元组不允许重复；行列顺序无关，属性名不允许重名，列是同质的。"},{"no":19,"q":"设计性能较优的关系模式主要的理论依据是（　　）","t":"single","o":[["A","关系规范化理论"],["B","关系运算理论"],["C","关系代数理论"],["D","数理逻辑"]],"a":"A","e":"关系规范化理论是设计较优关系模式的主要理论依据，用于减少冗余和操作异常。"},{"no":20,"q":"关于3NF的关系模式，以下说法正确的是（　　）","t":"single","o":[["A","某个非主属性不传递依赖于码"],["B","某个非主属性不部分依赖于码"],["C","每个非主属性都不传递依赖于码"],["D","每个非主属性都不部分依赖于码"]],"a":"C","e":"3NF 要求每个非主属性都不传递依赖于码（在 2NF 基础上消除传递依赖）；D 描述的是 2NF 的要求。"},{"no":21,"q":"关于 BCNF 的关系模式，以下说法正确的是（　　）","t":"single","o":[["A","消除了属性间的部分函数依赖和传递函数依赖"],["B","只消除了主属性对键的部分函数依赖和传递函数依赖"],["C","只消除了非主属性对键的部分函数依赖和传递函数依赖"],["D","不是哪个关系模式都可以规范化到 BCNF"]],"a":"A","e":"BCNF 要求每个非平凡函数依赖的左部都是超码，进一步消除主属性对键的部分和传递函数依赖；D 错，任何关系都可做 BCNF 分解。"},{"no":22,"q":"消除了部分函数依赖的 1NF 的关系模式，必定是（　　）","t":"single","o":[["A","1NF"],["B","2NF"],["C","3NF"],["D","BCNF"]],"a":"B","e":"1NF 消除非主属性对码的部分函数依赖后即为 2NF。"},{"no":23,"q":"能消除传递函数依赖引起的冗余的是（　　）","t":"single","o":[["A","4NF"],["B","2NF"],["C","3NF"],["D","BCNF"]],"a":"C","e":"3NF 消除非主属性对码的传递函数依赖，从而减少由其引起的冗余和异常。"},{"no":24,"q":"规范化过程主要为克服数据库逻辑结构中的插入异常、删除异常以及（　　）的缺陷","t":"single","o":[["A","数据的不一致性"],["B","结构不合理"],["C","冗余度大"],["D","数据丢失"]],"a":"C","e":"规范化主要克服插入异常、删除异常、更新异常和冗余度大等问题。"},{"no":25,"q":"关系规范化中的插入操作异常是指（　　）","t":"single","o":[["A","不该删除的数据被删除"],["B","不该插入的数据被插入"],["C","应该删除的数据未被删除"],["D","应该插入的数据未被插入"]],"a":"D","e":"插入异常是指应该插入的数据因缺少相关信息而未被插入。"},{"no":26,"q":"下列命题中正确的是（　　）","t":"single","o":[["A","若 R 属于 2NF 则 R 属于 3NF"],["B","若 R 属于 1NF 则 R 一定不属于 BCNF"],["C","若 R 属于 3NF 则 R 属于 BCNF"],["D","若 R 属于 BCNF 则 R 属于 3NF"]],"a":"D","e":"BCNF 是 3NF 的更强范式，故 R∈BCNF 必有 R∈3NF；其余选项的方向均不成立。"},{"no":27,"q":"规范化理论是关系数据库进行逻辑设计的理论依据，根据这个理论，关系数据库中的关系必须满足：其每一属性都是（　　）","t":"single","o":[["A","互不相关的"],["B","不可分解的"],["C","长度可变的"],["D","互相关联的"]],"a":"B","e":"1NF 要求每个属性值都是不可再分的原子值。"},{"no":28,"q":"候选码中的属性称为（　　）","t":"single","o":[["A","非主属性"],["B","主属性"],["C","复合属性"],["D","关键属性"]],"a":"B","e":"候选码中的属性称为主属性。"},{"no":29,"q":"当关系有多个候选码时，则选定一个作为主码，但若主码为全码时应包含（　　）","t":"single","o":[["A","单个属性"],["B","两个属性"],["C","多个属性"],["D","全部属性"]],"a":"D","e":"全码指关系的所有属性共同组成码，因此包含全部属性。"},{"no":30,"q":"关系模型中，一个码（关键字）是（　　）","t":"single","o":[["A","可由多个任意属性组成"],["B","至多由一个属性组成"],["C","可由一个或多个其值能惟一标识该关系模式中任何元组的属性组成"],["D","以上都不是"]],"a":"C","e":"码（关键字）由一个或多个属性组成，其值能唯一标识关系中的每个元组。"},{"no":31,"q":"SQL语言是（　　）语言","t":"single","o":[["A","层次数据库"],["B","网络数据库"],["C","关系数据库"],["D","非数据库"]],"a":"C","e":"SQL 是关系数据库的标准语言。"},{"no":32,"q":"SQL语言具有（　　）的功能","t":"single","o":[["A","关系规范化、数据操纵、数据控制"],["B","数据定义、数据操纵、数据控制"],["C","数据定义、关系规范化、数据控制"],["D","数据定义、关系规范化、数据操纵"]],"a":"B","e":"SQL 具有数据定义、数据操纵和数据控制三类功能。"},{"no":33,"q":"SQL语言具有两种使用方式，分别是交互式SQL和（　　）","t":"single","o":[["A","提示式 SQL"],["B","多用户 SQL"],["C","嵌入式 SQL"],["D","解释式 SQL"]],"a":"C","e":"SQL 的两种使用方式是交互式 SQL 和嵌入式 SQL。"},{"no":34,"q":"SQL 语言中，实现投影操作的是（　　）","t":"single","o":[["A","SELECT"],["B","FROM"],["C","WHERE"],["D","GROUP BY"]],"a":"A","e":"SELECT 子句实现投影操作；WHERE 实现选择，FROM 和连接提供关系来源。"},{"no":35,"q":"下列 SQL 语句中，修改表结构的是（　　）","t":"single","o":[["A","ALTER"],["B","CREATE"],["C","UPDATE"],["D","INSERT"]],"a":"A","e":"ALTER TABLE 用于修改表结构；CREATE 建表，UPDATE 修改数据，INSERT 插入数据。"},{"no":36,"q":"SQL 语言中，实现删除基本表的语句是（　　）","t":"single","o":[["A","DROP TABLE"],["B","DEL TAB"],["C","DELETE TABLE"],["D","不允许删除基本表"]],"a":"A","e":"删除基本表使用 DROP TABLE。"},{"no":37,"q":"当用 ALTER TABLE 语句修改基本表时，如果要删除其中的某个完整性约束条件，应该使用（　　）","t":"single","o":[["A","MODIFY"],["B","DROP"],["C","ADD"],["D","DELETE"]],"a":"B","e":"删除约束使用 ALTER TABLE … DROP …；ADD 用于添加，MODIFY 用于修改列定义。"},{"no":38,"q":"WHERE 的条件表达式中，可以匹配单个字符的是（　　）","t":"single","o":[["A","*"],["B","%"],["C","_（下划线）"],["D","?"]],"a":"C","e":"LIKE 模式匹配中，下划线 _ 匹配任意单个字符，百分号 % 匹配任意长度字符串。"},{"no":39,"q":"在分组检索中要去掉不满足条件的元组，应当（　　）","t":"single","o":[["A","使用 WHERE 子句"],["B","使用 HAVING 子句"],["C","先使用 WHERE 子句，后使用 HAVING 子句"],["D","先使用 HAVING 子句，后使用 WHERE 子句"]],"a":"C","e":"WHERE 在分组前过滤元组，HAVING 在分组后过滤分组；分组检索中需要过滤元组与分组时应先 WHERE 后 HAVING。若条件只针对单个元组、不涉及分组，则单用 WHERE 即可。"},{"no":40,"q":"以下有关索引的叙述中正确的是（　　）","t":"single","o":[["A","索引越多，更新速度越快"],["B","索引需要用户引用"],["C","并置索引中列的个数不受限制"],["D","索引可以用来提供多种存取路径"]],"a":"D","e":"索引可提供多种存取路径以优化查询；索引越多更新越慢，索引由 DBMS 自动维护，复合索引的列数有限制。"},{"no":41,"q":"在关系数据库系统中，为了简化用户的查询操作，而又不增加数据的存储空间，常用的方法是创建（　　）","t":"single","o":[["A","另一个表"],["B","游标"],["C","视图"],["D","索引"]],"a":"C","e":"视图是虚表，通常只保存定义、不占额外数据存储，能简化查询并提供逻辑数据独立性。"},{"no":42,"q":"以下有关视图查询的叙述中正确的是（　　）","t":"single","o":[["A","首先查询出视图所包含的数据，再对视图进行查询"],["B","直接对数据库存储的视图数据进行查询"],["C","将对视图的查询转换为对相关基本表的查询"],["D","不得对基本表和视图进行操作"]],"a":"C","e":"对视图的查询会转换为对相关基本表的查询。"},{"no":43,"q":"以下有关空值的叙述中不正确的是（　　）","t":"single","o":[["A","用=NULL 查询指定列为空值的记录"],["B","包含空值的表达式其计算结果为空值"],["C","聚集函数通常忽略空值"],["D","对允许空值的列排序时，包含空值的记录总是排在最前面"]],"a":"A","e":"判断空值应使用 IS NULL / IS NOT NULL，=NULL 的写法不正确；B、C 所述正确。"},{"no":44,"q":"已知学生表Student（Sno，Sname，Ssex，Sage，Sdept）、课程表Course（Cno，Cname）和选课表 SC（Sno，Cno，Grade）。要查找选修“COMPUTER”课程的女学生姓名，将涉及到关系（　　）","t":"single","o":[["A","Student"],["B","SC，Course"],["C","Student，SC"],["D","Student，Course，SC"]],"a":"D","e":"查询需要 Student 的姓名和性别、SC 的选课记录、Course 的课程名，三张表均涉及。"},{"no":45,"q":"数据库管理系统通常提供授权功能来控制不同用户访问数据的权限，这主要是为了实现数据库的（　　）","t":"single","o":[["A","可靠性"],["B","一致性"],["C","完整性"],["D","安全性"]],"a":"D","e":"授权功能控制不同用户对数据的访问权限，属于数据库安全性。"},{"no":46,"q":"SQL语言的GRANT和REVOKE语句主要用来维护数据库的（　　）","t":"single","o":[["A","安全性"],["B","一致性"],["C","完整性"],["D","可靠性"]],"a":"A","e":"GRANT 和 REVOKE 用于授权和收回权限，维护数据库安全性。"},{"no":47,"q":"授权编译系统和合法性检查机制一起组成了（　　）子系统","t":"single","o":[["A","安全性"],["B","完整性"],["C","并发控制"],["D","恢复"]],"a":"A","e":"授权编译系统与合法性检查机制共同组成安全性子系统。"},{"no":48,"q":"将查询 SC 表的权限授予用户 U1，并允许该用户将此权限授予其他用户的语句是（　　）","t":"single","o":[["A","GRANT SELECT TO SC ON U1 WITH PUBLIC"],["B","GRANT SELECT ON SC TO U1 WITH PUBLIC"],["C","GRANT SELECT TO SC ON U1 WITH GRANT OPTION"],["D","GRANT SELECT ON SC TO U1 WITH GRANT OPTION"]],"a":"D","e":"正确语法为 GRANT SELECT ON SC TO U1 WITH GRANT OPTION，其中 WITH GRANT OPTION 允许转授权。"},{"no":49,"q":"设属性 A 是关系 R 的主属性，则属性 A 不得取空值，这是（　　）","t":"single","o":[["A","实体完整性规则"],["B","参照完整性规则"],["C","用户自定义完整性"],["D","域完整性规则"]],"a":"A","e":"主属性不得取空值是实体完整性规则；参照完整性约束外码，用户自定义完整性约束具体业务规则。"},{"no":50,"q":"数据完整性约束条件主要指（　　）","t":"single","o":[["A","用户操作权限的约束"],["B","用户口令校对"],["C","值的约束和结构的约束"],["D","并发控制的约束"]],"a":"C","e":"完整性约束条件从约束对象看可分为值的约束和结构的约束。"},{"no":51,"q":"事务的原子性是指（　　）","t":"single","o":[["A","事务中包括的所有操作要么都做，要么都不做"],["B","事务一旦提交，对数据库的改变是永久的"],["C","一个事务内部的操作及使用的数据对并发的其他事务是隔离的"],["D","事务必须是使数据库从一个一致性状态变到另一个一致性状态"]],"a":"A","e":"原子性要求事务中的操作要么全部执行，要么全部不执行。"},{"no":52,"q":"事务的隔离性是指（　　）","t":"single","o":[["A","事务中包括的所有操作要么都做，要么都不做"],["B","事务一旦提交，对数据库的改变是永久的"],["C","一个事务内部的操作及使用的数据对并发的其他事务是隔离的"],["D","事务必须是使数据库从一个一致性状态变到另一个一致性状态"]],"a":"C","e":"隔离性要求一个事务内部的操作及使用的数据对并发执行的其他事务保持隔离。"},{"no":53,"q":"并发操作会带来哪些数据不一致性（　　）","t":"single","o":[["A","丢失修改、不可重复读、脏读、死锁"],["B","不可重复读、脏读、死锁"],["C","丢失修改、脏读、死锁"],["D","丢失修改、不可重复读、脏读"]],"a":"D","e":"并发操作带来丢失修改、不可重复读和读脏数据（脏读）三类不一致；死锁属于并发控制中的等待问题，不是数据不一致。"},{"no":54,"q":"若事务 T 对数据 R 已加 X 锁，则其他事务对数据 R（　　）","t":"single","o":[["A","可以加 S 锁不得加 X 锁"],["B","不得加 S 锁可以加 X 锁"],["C","可以加 S 锁也可以加 X 锁"],["D","不得加任何锁"]],"a":"D","e":"X 锁（排他锁）被事务加在数据 R 上后，其他事务对 R 既不得加 S 锁，也不得加 X 锁，直到锁释放。"},{"no":55,"q":"使某个事务永远处于等待状态，而得不到执行的现象称为（　　）","t":"single","o":[["A","死锁"],["B","活锁"],["C","串行调度"],["D","不可串行调度"]],"a":"B","e":"活锁指事务长期等待、始终得不到执行机会的现象；死锁是事务间相互等待。"},{"no":56,"q":"事务的可串行化调度是为了保证数据库的（　　）特性","t":"single","o":[["A","完整性"],["B","一致性"],["C","安全性"],["D","参考完整性 II. 简答题（6 questions，8.4 points in total）"]],"a":"B","e":"可串行化调度等价于某个串行调度，保证并发执行后数据库的一致性。"},{"no":57,"q":"某学校教务管理中有学生、教师、课程三类实体：学生（学号，姓名，性别），教师（工号，姓名，性别），课程（课号，课程名，学分）；学生与课程之间为选修联系，联系上有成绩属性；教师与课程之间为任课联系，联系上有评价属性。请将该 E-R 图转换为关系数据模型，并在每个关系模式的主码下加下划线。","t":"subjective","ans":"<p>学生（<u>学号<\/u>，姓名，性别）<\/p>\n<p>教师（<u>工号<\/u>，姓名，性别）<\/p>\n<p>课程（<u>课号<\/u>，课程名，学分）<\/p>\n<p>选修（<u>学号，课号<\/u>，成绩）<\/p>\n<p>任课（<u>工号，课号<\/u>，评价）<\/p>\n<p>说明：m:n 联系单独转换为关系模式，主码由两端实体的主码属性组合而成，联系属性（成绩、评价）并入该模式；学生、教师、课程的主码分别为学号、工号、课号。<\/p>"},{"no":58,"q":"数据库系统采用三级模式结构。请说明三级模式的含义，并说明两级映像如何实现数据的逻辑独立性与物理独立性。","t":"subjective","ans":"<p>外模式：面向用户的局部逻辑结构，是模式的子集，通常对应视图。<\/p>\n<p>模式：全体数据的全局逻辑结构，描述数据及其联系，是数据库结构的核心。<\/p>\n<p>内模式：数据的物理存储结构和存取方式，如存储结构、索引组织方式。<\/p>\n<p>外模式/模式映像：定义外模式与模式的对应关系；模式改变时只修改映像，外模式和应用程序不变，实现逻辑数据独立性。<\/p>\n<p>模式/内模式映像：定义模式与内模式的对应关系；内模式改变时只修改映像，模式和应用程序不变，实现物理数据独立性。<\/p>"},{"no":59,"q":"简述数据库设计的六个阶段，并说明各阶段的主要任务。","t":"subjective","ans":"<p>① 需求分析：分析用户的信息与处理需求，形成数据字典、数据流图等。<\/p>\n<p>② 概念结构设计：将需求抽象为概念模型，通常用 E-R 图表示。<\/p>\n<p>③ 逻辑结构设计：将概念模型转换为关系模式，并进行规范化。<\/p>\n<p>④ 物理结构设计：确定存储结构、索引、存取方法等物理结构。<\/p>\n<p>⑤ 数据库实施：建库建表、数据入库、编写和调试应用程序。<\/p>\n<p>⑥ 运行与维护：备份恢复、安全性、完整性、性能调优、重组与重构。<\/p>"},{"no":60,"q":"事务具有四个特性（ACID）。请分别说明这四个特性及其含义。","t":"subjective","ans":"<p>原子性：事务的操作要么全部执行，要么全不执行。<\/p>\n<p>一致性：事务使数据库从一个一致性状态变到另一个一致性状态。<\/p>\n<p>隔离性：并发事务互不干扰，事务内部的操作和使用的数据对其它事务隔离。<\/p>\n<p>持久性：事务一旦提交，对数据库的修改永久有效。<\/p>"},{"no":61,"q":"并发操作若不加控制会产生哪三类数据不一致性?数据库管理系统主要采用什么机制解决?该机制有哪两种基本类型，各有何作用?","t":"subjective","ans":"<p>三类数据不一致性：丢失修改、不可重复读、读脏数据（脏读）。<\/p>\n<p>解决机制：封锁（加锁）进行并发控制。<\/p>\n<p>排他锁（X 锁）：事务 T 对 R 加 X 锁后，只允许 T 读写 R；其它事务在锁释放前不得加任何锁。<\/p>\n<p>共享锁（S 锁）：事务 T 对 R 加 S 锁后，T 可读不可写；其它事务可同时加 S 锁读，但不得加 X 锁。<\/p>"},{"no":62,"q":"关系模型提供哪三类完整性约束?请分别说明其含义，并各举一例。","t":"subjective","ans":"<p>实体完整性：主码属性不得取空值。例：学生表以学号为主码，学号不得为 NULL。<\/p>\n<p>参照完整性：外码取值必须等于被参照关系中已存在的主码值，或为空值。例：选课表的学号必须是学生表中存在的学号。<\/p>\n<p>用户定义完整性：针对具体应用定义的约束条件。例：成绩取值在 0～100 之间。<\/p>"},{"no":63,"q":"设关系模式R（ABCD），函数依赖集F={A→C，C→A，B→AC，D→AC，BD→A}。求出R的候选码，并将R分解为第三范式。","t":"subjective","ans":"<p>（1）求候选码：A⁺=AC，C⁺=AC，B⁺=ABC，D⁺=ACD，BD⁺=ABCD，故 R 的候选码为 <u>BD<\/u>。<\/p>\n<p>（2）求最小函数依赖集：右部单属性化后，B→C、D→C、BD→A 均为冗余，得 Fmin={A→C，C→A，B→A，D→A}。<\/p>\n<p>（3）3NF 分解：ρ={R1(A,C)，R2(A,B)，R3(A,D)，R4(B,D)}，主码分别为 A、B、D、BD。<\/p>\n<p>（4）各子模式均属 3NF（实际达到 BCNF）；加入候选码关系 R4 后为无损连接，且保持函数依赖。<\/p>"},{"no":64,"q":"设有关系 R（W，X，Y，Z）和函数依赖F={X→Z，WX→Y}。试求：（1）关系 R 属于第几范式?（2）如果关系 R不属于 BCNF，请将关系 R 逐步分解为 BCNF。","t":"subjective","ans":"<p>（1）(WX)⁺=WXYZ，R 的候选码为 WX；由于 X→Z，而 X 只是候选码的真子集，Z 部分函数依赖于码，故 R∈1NF（不满足 2NF）。<\/p>\n<p>（2）按 X→Z 分解得 R1(X,Z) 和 R2(W,X,Y)。R1 的候选码为 X、R2 的候选码为 WX，两者中所有非平凡函数依赖的左部均为超码，均属 BCNF。<\/p>\n<p>该分解为无损连接，且保持函数依赖。<\/p>"},{"no":65,"q":"设有关系STUDENT（S#，SNAME，SDEPT，MNAME，CNAME，GRADE），S#、CNAME 为候选码，关系中有如下函数依赖：S#、CNAME→SNAME，SDEPT，MNAME；S#→SNAME，SDEPT，MNAME；S#、CNAME→GRADE；SDEPT→MNAME。试求：（1）关系 STUDENT 属于第几范式?（2）如果关系 STUDENT 不属于 BCNF，请将关系 STUDENT 逐步分解为BCNF。","t":"subjective","ans":"<p>（1）候选码为 (S#，CNAME)。由于 S#→(SNAME，SDEPT，MNAME)，存在非主属性对码的部分函数依赖，故 STUDENT∈1NF；又因 SDEPT→MNAME，存在传递函数依赖。<\/p>\n<p>（2）① 按 S#→(SNAME，SDEPT，MNAME) 分解：R1(S#，SNAME，SDEPT，MNAME)，R2(S#，CNAME，GRADE)。<\/p>\n<p>② R1 中 SDEPT→MNAME 的左部不是超码，继续分解：R11(S#，SNAME，SDEPT)，R12(SDEPT，MNAME)。<\/p>\n<p>最终 ρ={R11(S#，SNAME，SDEPT)，R12(SDEPT，MNAME)，R2(S#，CNAME，GRADE)}，均为 BCNF，分解无损连接且保持函数依赖。<\/p>"},{"no":66,"q":"设学生关系表学生（学号，姓名，年龄，所在系），选课关系表选课（学号，课程号，成绩）。用 SQL 完成：（1）建立学生关系表；（2）查询所有计算机系同学的姓名及其选修的课程号和成绩；（3）求 C1 课程成绩高于张三的学生的学号和成绩；（4）添加一个学生记录，姓名为李江，学号为001，所在系为计算机系；（5）删除李丽同学的记录；（6）求其他系中比计算机系某一学生年龄小的学生信息。","t":"sql","ans":"<p class='sq'><b>（1）建立学生关系表<\/b><\/p>\n<pre class='code'>CREATE TABLE 学生 (\n    学号    CHAR(10)    PRIMARY KEY,\n    姓名    VARCHAR(20) NOT NULL,\n    年龄    INT,\n    所在系  VARCHAR(20)\n);<\/pre>\n<p class='sq'><b>（2）查询所有计算机系同学的姓名及其选修的课程号和成绩<\/b><\/p>\n<pre class='code'>SELECT 学生.姓名, 选课.课程号, 选课.成绩\nFROM 学生\nJOIN 选课 ON 学生.学号 = 选课.学号\nWHERE 学生.所在系 = '计算机系';<\/pre>\n<p class='sq'><b>（3）求 C1 课程成绩高于张三的学生的学号和成绩<\/b><\/p>\n<pre class='code'>SELECT 学号, 成绩\nFROM 选课\nWHERE 课程号 = 'C1'\n  AND 成绩 &gt; (\n      SELECT 选课.成绩\n      FROM 选课\n      JOIN 学生 ON 选课.学号 = 学生.学号\n      WHERE 学生.姓名 = '张三'\n        AND 选课.课程号 = 'C1'\n  );<\/pre>\n<p class='sq'><b>（4）添加一个学生记录：姓名李江，学号001，所在系计算机系<\/b><\/p>\n<pre class='code'>INSERT INTO 学生 (学号, 姓名, 所在系)\nVALUES ('001', '李江', '计算机系');<\/pre>\n<p class='sq'><b>（5）删除李丽同学的记录<\/b><\/p>\n<pre class='code'>DELETE FROM 学生\nWHERE 姓名 = '李丽';<\/pre>\n<p class='sq'><b>（6）求其他系中比计算机系某一学生年龄小的学生信息<\/b><\/p>\n<pre class='code'>SELECT *\nFROM 学生\nWHERE 所在系 &lt;&gt; '计算机系'\n  AND 年龄 &lt; ANY (\n      SELECT 年龄\n      FROM 学生\n      WHERE 所在系 = '计算机系'\n  );<\/pre>"},{"no":67,"q":"设学生（学号，姓名，性别，年龄，所在系）、课程（课程号，课程名，先行课）、选课（学号，课程号，成绩）。用 SQL 完成：（1）向课程表中加入学时字段，学时为整型；（2）求选修课程号为202课程的学生姓名及其成绩；（3）求没有选修课号201课程的学生姓名；（4）求选修了高等数学的学生学号和姓名；（5）建立视图view1用以查询成绩不及格的学生姓名、性别、所在系和成绩；（6）求课程号为202课程的间接先行课（先行课的先行课）的课程号；（7）求选修课程超过三门的学生学号。","t":"sql","ans":"<p class='sq'><b>（1）向课程表中加入学时字段，学时为整型<\/b><\/p>\n<pre class='code'>ALTER TABLE 课程\nADD 学时 INT;<\/pre>\n<p class='sq'><b>（2）求选修课程号为202课程的学生姓名及其成绩<\/b><\/p>\n<pre class='code'>SELECT 学生.姓名, 选课.成绩\nFROM 学生\nJOIN 选课 ON 学生.学号 = 选课.学号\nWHERE 选课.课程号 = '202';<\/pre>\n<p class='sq'><b>（3）求没有选修课号201课程的学生姓名<\/b><\/p>\n<pre class='code'>SELECT 姓名\nFROM 学生 s\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM 选课 sc\n    WHERE sc.学号 = s.学号\n      AND sc.课程号 = '201'\n);<\/pre>\n<p class='sq'><b>（4）求选修了高等数学的学生学号和姓名<\/b><\/p>\n<pre class='code'>SELECT 学生.学号, 学生.姓名\nFROM 学生\nJOIN 选课 ON 学生.学号 = 选课.学号\nJOIN 课程 ON 选课.课程号 = 课程.课程号\nWHERE 课程.课程名 = '高等数学';<\/pre>\n<p class='sq'><b>（5）建立视图 view1：成绩不及格的学生姓名、性别、所在系和成绩<\/b><\/p>\n<pre class='code'>CREATE VIEW view1 AS\nSELECT 学生.姓名, 学生.性别, 学生.所在系, 选课.成绩\nFROM 学生\nJOIN 选课 ON 学生.学号 = 选课.学号\nWHERE 选课.成绩 &lt; 60;<\/pre>\n<p class='sq'><b>（6）求课程号为202课程的间接先行课（先行课的先行课）的课程号<\/b><\/p>\n<pre class='code'>SELECT c2.先行课 AS 间接先行课\nFROM 课程 c1\nJOIN 课程 c2 ON c1.先行课 = c2.课程号\nWHERE c1.课程号 = '202';<\/pre>\n<p class='sq'><b>（7）求选修课程超过三门的学生学号<\/b><\/p>\n<pre class='code'>SELECT 学号\nFROM 选课\nGROUP BY 学号\nHAVING COUNT(*) &gt; 3;<\/pre>"},{"no":68,"q":"设职工—社团数据库有三个基本表：职工（职工号，姓名，年龄，性别）、社团（编号，名称，负责人职工号，活动地点）、参加（职工号，编号，参加日期），其中职工表主码为职工号，社团表主码为编号，参加表主码为职工号和编号。用 SQL 完成：（1）定义职工表，职工号、姓名、性别为字符型，年龄为整型，职工号为主码；（2）建立视图：社团负责人（编号，名称，负责人职工号，负责人姓名，负责人性别）；（3）查询参加唱歌队或者篮球队的职工号和姓名；（4）查询没有参加任何社团的职工名单；（5）将职工表中张三的年龄增加 1；（6）求职工的最大年龄。","t":"sql","ans":"<p class='sq'><b>（1）定义职工表：职工号、姓名、性别为字符型，年龄为整型，职工号为主码<\/b><\/p>\n<pre class='code'>CREATE TABLE 职工 (\n    职工号 CHAR(10) PRIMARY KEY,\n    姓名   VARCHAR(20) NOT NULL,\n    年龄   INT,\n    性别   CHAR(2)\n);<\/pre>\n<p class='sq'><b>（2）建立视图“社团负责人”（编号，名称，负责人职工号，负责人姓名，负责人性别）<\/b><\/p>\n<pre class='code'>CREATE VIEW 社团负责人 (编号, 名称, 负责人职工号, 负责人姓名, 负责人性别) AS\nSELECT 社团.编号, 社团.名称, 社团.负责人职工号, 职工.姓名, 职工.性别\nFROM 社团\nJOIN 职工 ON 社团.负责人职工号 = 职工.职工号;<\/pre>\n<p class='sq'><b>（3）查询参加唱歌队或者篮球队的职工号和姓名<\/b><\/p>\n<pre class='code'>SELECT DISTINCT 职工.职工号, 职工.姓名\nFROM 职工\nJOIN 参加 ON 职工.职工号 = 参加.职工号\nJOIN 社团 ON 参加.编号 = 社团.编号\nWHERE 社团.名称 IN ('唱歌队', '篮球队');<\/pre>\n<p class='sq'><b>（4）查询没有参加任何社团的职工名单<\/b><\/p>\n<pre class='code'>SELECT 职工.职工号, 职工.姓名\nFROM 职工\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM 参加\n    WHERE 参加.职工号 = 职工.职工号\n);<\/pre>\n<p class='sq'><b>（5）将职工表中张三的年龄增加 1<\/b><\/p>\n<pre class='code'>UPDATE 职工\nSET 年龄 = 年龄 + 1\nWHERE 姓名 = '张三';<\/pre>\n<p class='sq'><b>（6）求职工的最大年龄<\/b><\/p>\n<pre class='code'>SELECT MAX(年龄) AS 最大年龄\nFROM 职工;<\/pre>"},{"no":69,"q":"设学生—学生会数据库有三个基本表：学生（学号，姓名，年龄，性别）、学生会（部门编号，部门名称，负责人学号，活动地点）、参加（学号，部门编号，职务），其中学生表主码为学号，学生会表主码为部门编号，参加表主码为学号和部门编号。用 SQL 完成：（1）定义参加表，学号、部门编号和职务为字符型，学号和部门编号为主码；（2）在学生表中插入属性列所在系，为字符型；（3）查询参加学习部或者体育部的学生的学号和姓名；（4）查询没有参加任何学生会部门的学生名单；（5）求学生会部门编号及参加的人数；（6）求学生的最大年龄。","t":"sql","ans":"<p class='sq'><b>（1）定义参加表：学号、部门编号和职务为字符型，学号和部门编号为主码<\/b><\/p>\n<pre class='code'>CREATE TABLE 参加 (\n    学号     CHAR(10),\n    部门编号 CHAR(10),\n    职务     VARCHAR(20),\n    PRIMARY KEY (学号, 部门编号)\n);<\/pre>\n<p class='sq'><b>（2）在学生表中插入属性列所在系，为字符型<\/b><\/p>\n<pre class='code'>ALTER TABLE 学生\nADD 所在系 VARCHAR(20);<\/pre>\n<p class='sq'><b>（3）查询参加学习部或者体育部的学生的学号和姓名<\/b><\/p>\n<pre class='code'>SELECT DISTINCT 学生.学号, 学生.姓名\nFROM 学生\nJOIN 参加 ON 学生.学号 = 参加.学号\nJOIN 学生会 ON 参加.部门编号 = 学生会.部门编号\nWHERE 学生会.部门名称 IN ('学习部', '体育部');<\/pre>\n<p class='sq'><b>（4）查询没有参加任何学生会部门的学生名单<\/b><\/p>\n<pre class='code'>SELECT 学生.学号, 学生.姓名\nFROM 学生\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM 参加\n    WHERE 参加.学号 = 学生.学号\n);<\/pre>\n<p class='sq'><b>（5）求学生会部门编号及参加的人数<\/b><\/p>\n<pre class='code'>SELECT 学生会.部门编号, COUNT(参加.学号) AS 参加人数\nFROM 学生会\nLEFT JOIN 参加 ON 学生会.部门编号 = 参加.部门编号\nGROUP BY 学生会.部门编号;<\/pre>\n<p class='sq'><b>（6）求学生的最大年龄<\/b><\/p>\n<pre class='code'>SELECT MAX(年龄) AS 最大年龄\nFROM 学生;<\/pre>"},{"no":70,"q":"设职工—体育项目数据库有三个基本表：职工（职工号，姓名，性别，年龄）、体育项目（编号，名称，负责人职工号）、参加（职工号，编号，参加日期）。用 SQL 完成：（1）创建职工表，职工号、姓名、性别均为字符型，年龄为整型；（2）求参加乒乓球项目的职工姓名和年龄；（3）求参加负责人职工号为 001 的体育项目的职工的姓名；（4）在体育项目表中添加一个记录：编号 K01，名称乒乓球，负责人职工号 R71；（5）查询职工的最大年龄；（6）查询参加项目超过 3 项职工的职工号。","t":"sql","ans":"<p class='sq'><b>（1）创建职工表：职工号、姓名、性别为字符型，年龄为整型<\/b><\/p>\n<pre class='code'>CREATE TABLE 职工 (\n    职工号 CHAR(10) PRIMARY KEY,\n    姓名   VARCHAR(20) NOT NULL,\n    性别   CHAR(2),\n    年龄   INT\n);<\/pre>\n<p class='sq'><b>（2）求参加乒乓球项目的职工姓名和年龄<\/b><\/p>\n<pre class='code'>SELECT 职工.姓名, 职工.年龄\nFROM 职工\nJOIN 参加 ON 职工.职工号 = 参加.职工号\nJOIN 体育项目 ON 参加.编号 = 体育项目.编号\nWHERE 体育项目.名称 = '乒乓球';<\/pre>\n<p class='sq'><b>（3）求参加负责人职工号为 001 的体育项目的职工的姓名<\/b><\/p>\n<pre class='code'>SELECT DISTINCT 职工.姓名\nFROM 职工\nJOIN 参加 ON 职工.职工号 = 参加.职工号\nJOIN 体育项目 ON 参加.编号 = 体育项目.编号\nWHERE 体育项目.负责人职工号 = '001';<\/pre>\n<p class='sq'><b>（4）在体育项目表中添加记录：编号 K01，名称乒乓球，负责人职工号 R71<\/b><\/p>\n<pre class='code'>INSERT INTO 体育项目 (编号, 名称, 负责人职工号)\nVALUES ('K01', '乒乓球', 'R71');<\/pre>\n<p class='sq'><b>（5）查询职工的最大年龄<\/b><\/p>\n<pre class='code'>SELECT MAX(年龄) AS 最大年龄\nFROM 职工;<\/pre>\n<p class='sq'><b>（6）查询参加项目超过 3 项职工的职工号<\/b><\/p>\n<pre class='code'>SELECT 职工号\nFROM 参加\nGROUP BY 职工号\nHAVING COUNT(*) &gt; 3;<\/pre>"},{"no":71,"q":"设职工表（编号，姓名，年龄，工资），所在部门关系表（编号，部门号）。用 SQL 完成：（1）建立职工关系表；（2）查询职工表中所有年龄为 25 岁职工的姓名和工资；（3）添加一个职工记录：姓名李江，编号 L98，年龄 24 岁，工资 1500 元；（4）删除职工李平的记录；（5）求其他部门中比人事部某一职工年龄小的职工信息；（6）求最大职工年龄。","t":"sql","ans":"<p class='sq'><b>（1）建立职工关系表<\/b><\/p>\n<pre class='code'>CREATE TABLE 职工 (\n    编号 CHAR(10) PRIMARY KEY,\n    姓名 VARCHAR(20) NOT NULL,\n    年龄 INT,\n    工资 DECIMAL(10, 2)\n);<\/pre>\n<p class='sq'><b>（2）查询职工表中所有年龄为 25 岁职工的姓名和工资<\/b><\/p>\n<pre class='code'>SELECT 姓名, 工资\nFROM 职工\nWHERE 年龄 = 25;<\/pre>\n<p class='sq'><b>（3）添加职工记录：姓名李江，编号 L98，年龄 24 岁，工资 1500 元<\/b><\/p>\n<pre class='code'>INSERT INTO 职工 (编号, 姓名, 年龄, 工资)\nVALUES ('L98', '李江', 24, 1500);<\/pre>\n<p class='sq'><b>（4）删除职工李平的记录<\/b><\/p>\n<pre class='code'>DELETE FROM 职工\nWHERE 姓名 = '李平';<\/pre>\n<p class='sq'><b>（5）求其他部门中比人事部某一职工年龄小的职工信息<\/b><\/p>\n<pre class='code'>SELECT t.*\nFROM 职工 t\nJOIN 所在部门 w ON t.编号 = w.编号\nWHERE w.部门号 &lt;&gt; '人事部'\n  AND t.年龄 &lt; ANY (\n      SELECT t2.年龄\n      FROM 职工 t2\n      JOIN 所在部门 w2 ON t2.编号 = w2.编号\n      WHERE w2.部门号 = '人事部'\n  );<\/pre>\n<p class='sq'><b>（6）求最大职工年龄<\/b><\/p>\n<pre class='code'>SELECT MAX(年龄) AS 最大年龄\nFROM 职工;<\/pre>"}],"count":71}],"total":71},{"id":"ai","name":"人工智能技术概论","short":"人工智能","desc":"作业1～5 · 代码题汇编","chapters":[{"id":"ai-1","name":"作业1","items":[{"no":1,"q":"教材把 Artificial Intelligence 缩写为 AI。其规范中文名称是什么?（　　）","t":"single","o":[["A","自动控制"],["B","智能制造"],["C","人工智能"],["D","人工神经网络"]],"a":"C","e":"Artificial Intelligence 即人工智能，AI 是其缩写。"},{"no":2,"q":"规则型专家系统与深度学习系统在获取判断依据时，哪种说法更准确?（　　）","t":"single","o":[["A","前者可用专家规则，后者可从样本学习参数"],["B","深度学习只查固定规则表"],["C","二者都只靠专家访谈"],["D","二者都要穷举全部规则"]],"a":"A","e":"专家系统依靠专家总结的明确规则进行推理；深度学习从样本中学习模型参数。"},{"no":3,"q":"某程序在国际象棋比赛中夺冠。仅凭这项成绩，能支持哪项结论?（　　）","t":"single","o":[["A","它擅长这一特定任务"],["B","它掌握了所有棋类"],["C","它能独立完成各种科研任务"],["D","它已经理解所有自然语言"]],"a":"A","e":"在国际象棋这一特定任务上夺冠只能说明它擅长该任务，不能推及其他任务或能力。"},{"no":4,"q":"研究者让小车在环境中不断感知、行动并调整行为，尤其关注感知与动作的直接耦合。这最符合哪种研究取向?（　　）","t":"single","o":[["A","符号主义"],["B","行为主义"],["C","逻辑形式化"],["D","知识库工程"]],"a":"B","e":"行为主义强调智能体与环境的交互，关注感知—动作的直接耦合。"},{"no":5,"q":"硬件清单中写有“CPU，8 核”。CPU 的中文全称是什么?（　　）","t":"single","o":[["A","中央处理器"],["B","固态硬盘"],["C","随机存取存储器"],["D","图形处理器"]],"a":"A","e":"CPU 是 Central Processing Unit，即中央处理器。"},{"no":6,"q":"教室电脑没有独立显卡，模型很小且支持 CPU 运算。怎样判断能否现场演示?（　　）","t":"single","o":[["A","必须改用纸质数据"],["B","先在 CPU 上试运行并测量耗时"],["C","必须先装独立显卡"],["D","只有重新训练才能推理"]],"a":"B","e":"无独立显卡时可通过在 CPU 上试运行并测量耗时来判断能否满足演示要求。"},{"no":7,"q":"终端能导入某个库，编辑器运行相同代码却提示找不到该库。首先应核对什么?（　　）","t":"single","o":[["A","输入图片尺寸"],["B","源代码行数"],["C","两处实际使用的 Python 解释器路径"],["D","显示器分辨率"]],"a":"C","e":"不同环境（终端 / 编辑器）可能使用了不同的 Python 解释器，应核对两处解释器路径。"},{"no":8,"q":"要在当前 Python 解释器下查看已安装的软件包列表，使用哪条命令?（　　）","t":"single","o":[["A","python -m pip uninstall numpy"],["B","python -m venv demo"],["C","python -m pip list"],["D","python -V"]],"a":"C","e":"python -m pip list 用于查看当前解释器已安装的包。"},{"no":9,"q":"实训机在训练时显存不足，暂时不得更换设备。优先尝试哪项调整以降低单步显存需求?（　　）","t":"single","o":[["A","延长训练轮数"],["B","增加同时训练的模型数"],["C","增大图像宽高"],["D","减小每批样本数"]],"a":"D","e":"减小批量大小（batch size）可降低单步显存占用。"},{"no":10,"q":"希望把说明文字、可逐段运行的 Python 代码和图表保存在同一份笔记中。哪项最合适?（　　）","t":"single","o":[["A","显卡驱动"],["B","压缩软件"],["C","Jupyter Notebook"],["D","设备管理器"]],"a":"C","e":"Jupyter Notebook 可在同一文档中混合说明文字、可运行代码与图表。"},{"no":11,"q":"1956 年夏季，通常被视为人工智能学科诞生标志的会议是____。","t":"blank","a":[["达特茅斯会议","达特茅斯","Dartmouth"]],"e":"正确答案：达特茅斯会议"},{"no":12,"q":"将专家经验写成明确的逻辑规则，再用符号推演得出结论，体现了____学派的思路。","t":"blank","a":[["符号主义","符号学派"]],"e":"正确答案：符号主义"},{"no":13,"q":"用大量样本调整神经元之间的连接权重，这种研究取向称为____。","t":"blank","a":[["连接主义","连接学派","联结主义"]],"e":"正确答案：连接主义"},{"no":14,"q":"两位听众打开同一音乐平台，系统依据各自收听记录生成不同歌单。这属于____推荐。","t":"blank","a":[["个性化"]],"e":"正确答案：个性化"},{"no":15,"q":"课堂软件把教师说的话实时转写为同语种文字，这项技术称为自动____。","t":"blank","a":[["语音识别"]],"e":"正确答案：语音识别"},{"no":16,"q":"PyTorch 提供张量运算、自动求导和神经网络模块，通常归入____框架。","t":"blank","a":[["深度学习"]],"e":"正确答案：深度学习"},{"no":17,"q":"实验需用 cv2.imread 读取图片，再用 cv2.resize 缩放。所用的开源计算机视觉库是____。","t":"blank","a":[["OpenCV","opencv"]],"e":"正确答案：OpenCV"},{"no":18,"q":"两个项目分别需要同一个库的 1.x 和 2.x 版。用 venv 为它们各建一个独立的____，可以隔离依赖。","t":"blank","a":[["虚拟环境"]],"e":"正确答案：虚拟环境"},{"no":19,"q":"运行 python demo.py 时，负责解释执行该脚本的程序称为 Python ____。","t":"blank","a":[["解释器"]],"e":"正确答案：解释器"},{"no":20,"q":"独立显卡上用于存放运算数据和模型参数的专用存储空间通常称为____。","t":"blank","a":[["显存","GPU显存","显卡显存"]],"e":"正确答案：显存"},{"no":21,"q":"按智能水平划分，假设某系统能像人一样适应众多不同领域的任务，可把它归入通用人工智能。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"能像人一样适应众多领域任务的系统属于通用人工智能（AGI）。"},{"no":22,"q":"经典图灵测试要求评判者先查看程序源代码，再依据代码规模判定机器有无智能。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"经典图灵测试只通过对话判断，不要求查看源代码。"},{"no":23,"q":"一个智能系统可以先用神经网络识别物体，再用显式规则检查识别结果。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"符号推理与神经网络可以结合使用，这是混合式 AI 的常见做法。"},{"no":24,"q":"两组同学用不同算法解决同一个语音转写问题，说明他们的任务目标必然不同。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"算法不同不代表任务目标不同，同一任务可用不同算法实现。"},{"no":25,"q":"给普通电子钟加上联网校时功能，就足以证明它能从经验中学习。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"联网校时只是获取时间信息，不等于从经验中学习。"},{"no":26,"q":"训练中大量彼此独立的矩阵运算可同时执行，这是 GPU 能加速这类工作的一个重要原因。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"GPU 有大量并行计算单元，适合矩阵等并行运算。"},{"no":27,"q":"图形处理器的英文缩写是 TPU。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"图形处理器缩写是 GPU，TPU 是张量处理器。"},{"no":28,"q":"若程序的大部分时间用来等待硬盘读取数据，换用更快的显卡也可能收效有限。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"若瓶颈在 I/O（等待硬盘），更换显卡对整体速度提升有限。"},{"no":29,"q":"只记录项目使用的库名而不记录版本，就能保证其他电脑重现完全相同的运行环境。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"仅记录库名不记录版本，无法保证环境完全可复现。"},{"no":30,"q":"比较两台设备的推理耗时，使用相同模型、输入规模和计时范围有助于公平比较。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"统一模型、输入规模和计时范围，才能进行公平的性能比较。"},{"no":31,"q":"两组同学都声称自己的设备处理图片更快。甲组只统计模型计算时间，乙组把读图也计入，还使用了更大的图片。指出两处影响比较的因素，设计一次公平的复测，并写出应报告的指标。","t":"subjective","ans":"<p>（1）影响因素：①计时范围不同，甲只统计模型计算时间，乙把读图时间也计入；②输入图片尺寸不同，乙使用了更大的图片，计算量更大。<\/p>\n<p>（2）公平复测：使用同一模型和权重、同一张同尺寸图片、相同的软硬件环境与批大小，统一计时范围（都只计模型推理，或都计读图＋预处理＋推理），重复多次取平均值后比较。<\/p>\n<p>（3）应报告指标：单张图片平均处理耗时（ms/张）或吞吐量（张/秒），以及重复次数、波动范围、输入尺寸和软硬件环境。<\/p>"}],"count":31},{"id":"ai-2","name":"作业2","items":[{"no":1,"q":"要表示“论域内任意 x 都满足 P”，应在 P(x) 前使用哪个符号?（　　）","t":"single","o":[["A","∨"],["B","∀"],["C","¬"],["D","∃"]],"a":"B","e":"全称量词符号为 ∀，表示“对所有”。"},{"no":2,"q":"只有“已付款”和“有库存”同时成立才可发货。令两条件分别为 P、Q，哪个式子表示两者同时成立?（　　）","t":"single","o":[["A","P∧Q"],["B","¬P∧Q"],["C","P→Q"],["D","P∨Q"]],"a":"A","e":"“同时成立”用合取符号 ∧，即 P∧Q。"},{"no":3,"q":"在 IF 温度偏高 THEN 启动风扇 中，“启动风扇”属于哪一部分?（　　）","t":"single","o":[["A","前件"],["B","后件"],["C","匹配条件"],["D","事实来源"]],"a":"B","e":"IF…THEN…规则中，THEN 后面的部分是后件（结论）。"},{"no":4,"q":"推理中刚得到“土壤偏干”，下一条规则立即要用到这一事实。应从哪个部件读取当前推理的中间事实?（　　）","t":"single","o":[["A","工作记忆"],["B","用户界面"],["C","解释模块"],["D","长期规则库"]],"a":"A","e":"工作记忆（事实库）保存推理过程中当前已知的中间事实。"},{"no":5,"q":"网络中已有“相机甲”的像素值。只新建“相机乙”节点，尚未连接任何关系。能得出什么结论?（　　）","t":"single","o":[["A","乙继承甲的全部属性"],["B","乙的像素值尚不得确定"],["C","乙与甲必是同一实例"],["D","乙与甲像素值相同"]],"a":"B","e":"新节点尚未与任何关系相连，不能继承或推断其属性，故像素值无法确定。"},{"no":6,"q":"已知唯一事实为“小林关注小周”。以下哪项可直接确认?（　　）","t":"single","o":[["A","小周关注自己"],["B","小周关注小林"],["C","小林关注小周"],["D","两人互相关注"]],"a":"C","e":"已知事实“小林关注小周”只能直接确认这一条，不能推出其他关系。"},{"no":7,"q":"从“图书甲”沿一条“作者是”边到达“作家乙”。按经过的边数，这是什么查询?（　　）","t":"single","o":[["A","三跳查询"],["B","零跳查询"],["C","双跳查询"],["D","单跳查询"]],"a":"D","e":"经过一条边到达节点，是单跳查询。"},{"no":8,"q":"已知地面潮湿，系统逐条匹配规则，推出“需放置提示牌”。这种从事实出发的推理是什么?（　　）","t":"single","o":[["A","随机抽样"],["B","正向推理"],["C","反向推理"],["D","相似度聚类"]],"a":"B","e":"从已知事实出发匹配规则推出新结论，是正向推理。"},{"no":9,"q":"工程师访谈维修师傅，整理其判断故障的经验。这主要属于哪个环节?（　　）","t":"single","o":[["A","冲突消解"],["B","知识获取"],["C","规则执行"],["D","查询结果展示"]],"a":"B","e":"从专家处获取并整理知识属于知识获取。"},{"no":10,"q":"用户询问“系统为何判定需要检修”。哪项输出最能解释这一结论?（　　）","t":"single","o":[["A","界面配色说明"],["B","系统启动时间"],["C","触发的规则和对应事实"],["D","全部用户的账号清单"]],"a":"C","e":"解释结论最有效的方式是给出触发的规则和所依据的事实。"},{"no":11,"q":"令 S(x) 表示 x 是样品，L(x) 表示 x 已贴签。将“每件样品都已贴签”补全为 ∀x[S(x) ____L(x)]，填逻辑符号。","t":"blank","a":[["→","->","蕴含","蕴含符号"]],"e":"正确答案：→"},{"no":12,"q":"令 R(x) 表示 x 已修复，T(x) 表示 x 已通过测试。“至少有一件物品已修复且通过测试”应写为 ____x[R(x)∧T(x)]。","t":"blank","a":[["∃","存在量词","存在"]],"e":"正确答案：∃"},{"no":13,"q":"在专家系统中，从当前事实出发匹配规则并导出新事实的核心部件称为____。","t":"blank","a":[["推理机"]],"e":"正确答案：推理机"},{"no":14,"q":"维修专家要求将一条诊断规则中的温度上限从 70 改成 75。应编辑专家系统中保存这条规则的____。","t":"blank","a":[["规则库","知识库"]],"e":"正确答案：规则库"},{"no":15,"q":"在框架表示法中，“相机”的“镜头型号”是一个属性字段。这个字段称为____，其中可填入具体型号。","t":"blank","a":[["槽","slot"]],"e":"正确答案：槽"},{"no":16,"q":"事实集只有“已缴费”。原规则为“有座位则可入场”。新增“已缴费则有座位”后，连续推理能得到的最终入场结论是____。","t":"blank","a":[["可入场","能入场","入场"]],"e":"正确答案：可入场"},{"no":17,"q":"命题 P 表示“灯亮”。用逻辑符号表示“灯不亮”应写作____。","t":"blank","a":[["¬P","~P","非P","┐P"]],"e":"正确答案：¬P"},{"no":18,"q":"逻辑式 P∨Q 在 P 为假、Q 为真时的真值是____。","t":"blank","a":[["真","T","True","1"]],"e":"正确答案：真"},{"no":19,"q":"多条规则同时满足条件，系统根据优先级决定先执行哪一条。这一步称为冲突____。","t":"blank","a":[["消解"]],"e":"正确答案：消解"},{"no":20,"q":"系统先提出待证目标，再回查哪些规则可推出它，并逐个验证前提。这种推理方向称为____推理。","t":"blank","a":[["反向","逆向"]],"e":"正确答案：反向"},{"no":21,"q":"在经典命题逻辑中，问句“你今天借书了吗?”可以直接作为有确定真值的命题。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"疑问句没有确定真值，不能直接作为经典命题。"},{"no":22,"q":"用 Teaches(x,y) 表示“教师 x 讲授课程 y”，这是一个二元谓词。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"Teaches(x,y) 有两个个体变元，是二元谓词。"},{"no":23,"q":"“每名学生都读过某本书”足以推出“有同一本书被所有学生读过”。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"∀x∃y 不能推出 ∃y∀x（量词顺序不可随意交换）。"},{"no":24,"q":"只知道 P→Q 和 Q 为真，就能断定 P 为真。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"由 P→Q 和 Q 不能推出 P（肯定后件是谬误）。"},{"no":25,"q":"要否定“所有样品都合格”，找到一件确实不合格的样品就足够了。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"全称命题的否定是存在反例，找到一件不合格样品即可。"},{"no":26,"q":"仅知甲认识乙、乙认识丙，且未给出传递规则，就能断定甲认识丙。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"没有传递规则就不能推出“甲认识丙”。"},{"no":27,"q":"若框架允许实例覆盖默认值，就可以把默认颜色设为白色，同时记录某个实例为黑色。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"框架允许实例覆盖默认值，默认白色、实例黑色是可行的。"},{"no":28,"q":"同一时刻、同一语境中，知识库同时断言 P 和 ¬P，说明需要检查知识是否一致。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"知识库同时含 P 与 ¬P，说明存在不一致，需要检查。"},{"no":29,"q":"在开放世界假设下，知识库中查不到“甲有驾照”，就可以确定甲没有驾照。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"开放世界假设下查不到只说明未知，不能推出为假。"},{"no":30,"q":"在只做集合式事实推导且无额外动作的系统中，复制一条相同的规则可能增加匹配工作量，却不增加最终事实种类。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"重复规则增加匹配工作量，但不会增加新的结论种类。"},{"no":31,"q":"比较产生式规则与语义网络的基本表示形式，各举一个简短例子。若要查询“某位学生参加了哪个社团”，优先采用哪种表示?说明理由。","t":"subjective","ans":"<p>（1）产生式规则：以“IF 条件 THEN 结论”的形式表示知识。例：IF 动物有羽毛 AND 会飞 THEN 它是鸟。<\/p>\n<p>（2）语义网络：用节点表示概念或实体，用带标签的有向边表示关系。例：学生—参加→社团。<\/p>\n<p>（3）查询“某学生参加了哪个社团”优先用语义网络：实体与关系由节点和有向边直接表示，从该学生节点沿“参加”边即可查到社团，直观且便于检索；用产生式规则需要经推理间接得出。<\/p>"}],"count":31},{"id":"ai-3","name":"作业3","items":[{"no":1,"q":"同一批订单，甲用已知金额预测新订单金额，乙忽略金额按购买习惯分组。哪项判断正确?（　　）","t":"single","o":[["A","都是聚类"],["B","都是分类"],["C","甲做回归，乙做聚类"],["D","数据相同就必属同类"]],"a":"C","e":"预测连续金额是回归；按购买习惯分组（无标签）是聚类。"},{"no":2,"q":"用标注了“有裂纹”或“无裂纹”的照片训练模型来区分这两类，属于哪种学习?（　　）","t":"single","o":[["A","强化学习"],["B","无监督降维"],["C","监督二分类"],["D","无监督聚类"]],"a":"C","e":"用带标签的图片训练区分“有裂纹 / 无裂纹”，是监督二分类。"},{"no":3,"q":"模型学习历史数据并预测宿舍明天用电多少千瓦时，结果保留两位小数。应选哪类任务?（　　）","t":"single","o":[["A","聚类"],["B","关联规则挖掘"],["C","多分类"],["D","回归"]],"a":"D","e":"预测连续数值（用电量）属于回归。"},{"no":4,"q":"已用训练集拟合、验证集选好模型。要报告最后的泛化表现，下一步应怎样做?（　　）","t":"single","o":[["A","按测试结果继续挑模型"],["B","挑出预测正确的样本"],["C","在未参与选型的测试集上评估"],["D","在训练集重算成绩"]],"a":"C","e":"最终泛化表现应在未参与模型选择的测试集上评估。"},{"no":5,"q":"下列哪项工作最能体现聚类?（　　）","t":"single","o":[["A","根据奖惩学习走迷宫"],["B","按相似度把无标签歌曲分组"],["C","按标注识别车型"],["D","预测行驶里程"]],"a":"B","e":"按相似度把无标签歌曲分组是聚类。"},{"no":6,"q":"将 −3、0、2 依次输入 ReLU 函数 f(x)=max(0,x)，得到哪组结果?（　　）","t":"single","o":[["A","−3，0，2"],["B","3，0，2"],["C","0，0，0"],["D","0，0，2"]],"a":"D","e":"ReLU(x)=max(0,x)：−3→0，0→0，2→2，得 0，0，2。"},{"no":7,"q":"在训练中，哪一项直接给出当前预测与目标之间的差异大小，供优化器据此优化?（　　）","t":"single","o":[["A","损失函数值"],["B","训练轮数"],["C","输入向量长度"],["D","隐藏层数量"]],"a":"A","e":"损失函数值衡量预测与目标之间的差异，供优化器优化。"},{"no":8,"q":"智能体在每个路口根据所处状态给出向左、向右的概率。这种映射叫什么?（　　）","t":"single","o":[["A","奖励"],["B","环境"],["C","观测"],["D","策略"]],"a":"D","e":"状态到动作（或动作概率）的映射称为策略。"},{"no":9,"q":"在模拟球赛中，哪个对象是强化学习的智能体?（　　）","t":"single","o":[["A","记分牌上的数字"],["B","根据局势选择传球或射门的程序"],["C","球场边界"],["D","球的当前坐标"]],"a":"B","e":"智能体是做出决策的程序（选择传球或射门）。"},{"no":10,"q":"小车转弯后偏离赛道，环境随即返回 −2。这个数在强化学习中表示什么?（　　）","t":"single","o":[["A","奖励信号"],["B","传感器位置"],["C","动作编号"],["D","学习率"]],"a":"A","e":"环境返回的数值是奖励信号（此处为负奖励）。"},{"no":11,"q":"记录每批原料的含水量和实际烘干时长，据此预测新批次的具体烘干时长。按学习方式与目标类型合称，这是____任务。","t":"blank","a":[["监督回归","有监督回归","回归"]],"e":"正确答案：监督回归"},{"no":12,"q":"风机样本只有转速、温度和噪声读数，没有类别标签。若要找出运行特征相似的若干群组，可采用____方法。","t":"blank","a":[["聚类","无监督聚类","聚类分析"]],"e":"正确答案：聚类"},{"no":13,"q":"同分布样本划分合理。训练准确率达到 99%，独立验证准确率却只有 64%。首先应怀疑模型出现了____。","t":"blank","a":[["过拟合"]],"e":"正确答案：过拟合"},{"no":14,"q":"某样本最近的五个邻居标签依次为甲、乙、甲、甲、乙。按等权多数投票，应预测为____类。","t":"blank","a":[["甲"]],"e":"正确答案：甲"},{"no":15,"q":"一幅 28×28 的单通道数字图像，按行展开且每个像素保留一个数值，可得长度为____的向量。","t":"blank","a":[["784"]],"e":"正确答案：784"},{"no":16,"q":"前馈网络固定参数，从输入层开始逐层计算到输出层得到预测。这一过程称为____。","t":"blank","a":[["前向传播","前向计算"]],"e":"正确答案：前向传播"},{"no":17,"q":"用同一组可学习的核权重在图像局部窗口上滑动，提取边缘等特征，通常由____层完成。","t":"blank","a":[["卷积"]],"e":"正确答案：卷积"},{"no":18,"q":"神经元输入 x=3，权重 w=2，偏置 b=−1。激活前的值 wx+b 为____。","t":"blank","a":[["5"]],"e":"正确答案：5"},{"no":19,"q":"迷宫中间各步奖励均为 0，走到出口才给 +10。相对于较早作出的关键选择，这种在后续时刻才给出的奖励称为____奖励。","t":"blank","a":[["延迟","延迟奖励","延迟回报"]],"e":"正确答案：延迟"},{"no":20,"q":"智能体为了了解未知路线的回报，特意尝试从未走过的路。这种行为称为____。","t":"blank","a":[["探索"]],"e":"正确答案：探索"},{"no":21,"q":"测试集的主要用途是估计模型在未见样本上的表现。评价时可将模型预测与测试样本的真实标签比较。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"测试集用于估计模型在未见样本上的泛化表现，与真实标签比较。"},{"no":22,"q":"模型用已标注的数字图片学习，并把新图归入 0 至 9 中的一类。由于输出写成数字，这就是回归。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"输出是离散类别（0～9），属于分类而非回归。"},{"no":23,"q":"先用全部样本估计标准化所需的均值和方差，再划分训练集与测试集，能保证测试信息没有参与预处理参数估计。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"用全部样本估计均值和方差会把测试集信息泄露进预处理，不成立。"},{"no":24,"q":"若 100 张图中只有 2 张存在瑕疵，始终预测“无瑕疵”也能得到 98% 的准确率。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"100 张中 2 张有瑕疵，全部预测“无瑕疵”准确率正好 98%。"},{"no":25,"q":"把同一张原图的轻微旋转版本放进训练集和测试集，可能使测得的泛化表现偏高。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"同一原图的旋转版本同时出现在训练和测试集，会造成数据泄露、测得分偏高。"},{"no":26,"q":"只堆叠形如 Wx+b 的全连接层，层间不加非线性运算，就能表示任意非线性关系。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"没有非线性激活函数时，多层线性变换的复合仍是线性变换。"},{"no":27,"q":"在梯度不变的普通梯度下降更新中，学习率减半会使本次参数改变量也减半。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"梯度不变时 Δ=−η·g，学习率减半则参数改变量减半。"},{"no":28,"q":"共有 100 个训练样本，每批 20 个，处理完第一批就完成了一个完整的 epoch。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"100 个样本、每批 20 个，一个 epoch 需要处理 5 批。"},{"no":29,"q":"某动作眼前得分最高，但可能让智能体后续损失更大，因此未必带来最高的累计回报。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"眼前得分高不代表累计回报高，需考虑长期影响。"},{"no":30,"q":"在随机环境中，同一状态下执行同一动作，下一个状态一定相同。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"随机环境中状态转移具有随机性，下一状态不一定相同。"},{"no":31,"q":"某前馈网络正在进行一次训练更新。说明前向传播、计算损失、反向传播和参数更新各做什么，并写出这四步的先后次序。","t":"subjective","ans":"<p>四步次序：前向传播 → 计算损失 → 反向传播 → 参数更新。<\/p>\n<p>① 前向传播：输入样本经各层逐层计算，得到预测输出。<\/p>\n<p>② 计算损失：用损失函数比较预测值与真实标签，得到损失值。<\/p>\n<p>③ 反向传播：按链式法则从输出层向输入层计算损失对各层参数的梯度。<\/p>\n<p>④ 参数更新：优化器按梯度更新权重和偏置，如 W←W−η·∂L/∂W（η 为学习率）。<\/p>"}],"count":31},{"id":"ai-4","name":"作业4","items":[{"no":1,"q":"一幅普通的 8 位单通道灰度图，通常怎样记录一个像素的亮暗?（　　）","t":"single","o":[["A","用一对坐标"],["B","用一个物体名称"],["C","用三个颜色通道"],["D","用一个 0 至 255 的整数"]],"a":"D","e":"8 位单通道灰度图用 0～255 的整数表示像素亮度。"},{"no":2,"q":"同一场景的两张照片尺寸、编码条件相同，一张对焦准确，另一张失焦。下列哪项正确?（　　）","t":"single","o":[["A","失焦必定使像素数变少"],["B","像素总数相同就同样清晰"],["C","像素总数相同，清晰度仍可能不同"],["D","只需读取图片宽度就能判别清晰度"]],"a":"C","e":"像素总数相同不代表清晰度相同，对焦准确度等会影响清晰度。"},{"no":3,"q":"一幅扫描图有零星的黑白噪点，想用邻域中间值替换异常像素。应选哪种操作?（　　）","t":"single","o":[["A","中值滤波"],["B","水平翻转"],["C","颜色通道交换"],["D","图像裁剪"]],"a":"A","e":"用邻域像素的中值替换异常像素是中值滤波，适合去除椒盐噪点。"},{"no":4,"q":"航拍图中每个像素都要标为“水面、陆地或其他”，无须区分不同湖泊。应选什么任务?（　　）","t":"single","o":[["A","语义分割"],["B","图像检索"],["C","关键点定位"],["D","整图分类"]],"a":"A","e":"对每个像素分类（水面、陆地等）是语义分割。"},{"no":5,"q":"句子被切成模型词表支持的词、子词或字符。这一步是什么?（　　）","t":"single","o":[["A","语音合成"],["B","词元化"],["C","句法分析"],["D","文本翻译"]],"a":"B","e":"把句子切分为词、子词或字符的过程称为词元化（tokenization）。"},{"no":6,"q":"下列哪项输出最符合机器翻译的任务目标?（　　）","t":"single","o":[["A","给中文句子标注词性"],["B","把中文句子朗读出来"],["C","把中文说明转换成意思相同的西班牙语文本"],["D","从中文报道抽取关键词"]],"a":"C","e":"机器翻译的目标是把一种语言的文本转换为另一种语言的等价文本。"},{"no":7,"q":"把“花开了”中的“花”标为名词，把“花了十元”中的“花”标为动词，属于哪一任务?（　　）","t":"single","o":[["A","词性标注"],["B","拼写校对"],["C","语音识别"],["D","机器翻译"]],"a":"A","e":"根据上下文给词标注词性属于词性标注。"},{"no":8,"q":"需要测量机器人机身绕竖直轴旋转的角速度，直接使用哪种器件?（　　）","t":"single","o":[["A","温度计"],["B","陀螺仪"],["C","光照传感器"],["D","扬声器"]],"a":"B","e":"测量绕轴旋转角速度的器件是陀螺仪。"},{"no":9,"q":"服务机器人已知地图、起点和终点，需求出一条绕开禁行区的可行路线。对应哪一功能?（　　）","t":"single","o":[["A","路径规划"],["B","语音合成"],["C","电池充电"],["D","图像去噪"]],"a":"A","e":"在已知地图上求可行路线属于路径规划。"},{"no":10,"q":"以下哪个部件能把电能转换为关节转动所需的机械运动?（　　）","t":"single","o":[["A","电动机"],["B","麦克风"],["C","编码器"],["D","摄像头"]],"a":"A","e":"电动机把电能转换为机械运动。"},{"no":11,"q":"把宽 640、高 480 的图片等比例缩小到宽 320，高应为____像素。","t":"blank","a":[["240"]],"e":"正确答案：240"},{"no":12,"q":"使用 RGB 表示彩色图像时，字母 G 对应的颜色为____。","t":"blank","a":[["绿色","绿"]],"e":"正确答案：绿色"},{"no":13,"q":"规定灰度值大于等于 128 的像素写为 255，其余写为 0。原灰度为 127 的像素处理后为____。","t":"blank","a":[["0"]],"e":"正确答案：0"},{"no":14,"q":"只保留原图中央的矩形区域，去除四周无关内容，且不缩放保留的像素。该操作称为图像____。","t":"blank","a":[["裁剪","剪裁"]],"e":"正确答案：裁剪"},{"no":15,"q":"“王老师走到了银行门口。他在那里等我。”要判断“他”具体指谁，需要做指代____。","t":"blank","a":[["消解"]],"e":"正确答案：消解"},{"no":16,"q":"在“学生阅读教材”中，若要分析“谁执行动作、动作支配哪个宾语”等语法结构，可进行____分析。","t":"blank","a":[["句法"]],"e":"正确答案：句法"},{"no":17,"q":"分词结果为“风、吹、风、停、风”。按出现次数统计，“风”的词频为____次。","t":"blank","a":[["3"]],"e":"正确答案：3"},{"no":18,"q":"移动机器人在已知地图中估计自己当前的位置和朝向，这一过程称为____。","t":"blank","a":[["定位"]],"e":"正确答案：定位"},{"no":19,"q":"电机轴上每转一圈输出 360 个等间隔脉冲。若沿一个方向记录到 90 个脉冲，轴转过了____度。","t":"blank","a":[["90"]],"e":"正确答案：90"},{"no":20,"q":"控制器不断用实测转速与目标转速比较，并根据误差调整电机。这是典型的____环控制。","t":"blank","a":[["闭环"]],"e":"正确答案：闭环"},{"no":21,"q":"把一张含可读文字的照片水平镜像，文字的朝向也会发生改变。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"水平镜像后文字左右翻转，朝向改变。"},{"no":22,"q":"普通彩色照片转成单通道灰度图后，只凭灰度值通常就能唯一恢复每个像素原来的 RGB 值。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"灰度化是多对一映射，只凭灰度通常无法唯一恢复 RGB。"},{"no":23,"q":"训练手写数字分类器时，对所有数字旋转 180° 后沿用原标签，可能引入错误标注。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"数字 6 与 9 等旋转后标签会改变，沿用原标签可能引入错误标注。"},{"no":24,"q":"只记录每个词出现次数的词袋模型能够明确区分“猫追狗”和“狗追猫”。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"词袋模型只统计词频、忽略词序，无法区分“猫追狗”和“狗追猫”。"},{"no":25,"q":"“研究生命起源”可被错误地切成“研究生、命、起源”，说明中文分词有时需要结合语境。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"“研究生命起源”可切分为“研究/生命/起源”或错误地切成“研究生/命/起源”，说明分词需要语境。"},{"no":26,"q":"做情感分析时，删去“并不满意”中的“不”不会影响句子表达的态度。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"“不”是否定词，删除会改变情感极性，影响分析结果。"},{"no":27,"q":"机器人选择路程最短的通道，也可能因等待通行而花费更多时间。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"最短路径不一定总用时最少，还受拥堵、等待等因素影响。"},{"no":28,"q":"当一种传感器受环境干扰时，融合其他可靠传感器的读数可能改善定位效果。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"多传感器融合可提高定位的鲁棒性和精度。"},{"no":29,"q":"相机报告目标在画面右侧，即使相机安装方向未知，也可以确定目标在机器人机身右侧。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"相机安装方向未知，画面右侧不等于机身右侧。"},{"no":30,"q":"轮式机器人发生打滑时，按车轮转数换算的行驶距离仍一定等于实际位移的大小。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"打滑时车轮转数换算的距离与实际位移不一致。"},{"no":31,"q":"“我用望远镜看见了山坡上的同学”与“我看见了山坡上拿望远镜的同学”中，望远镜分别由谁使用或持有?若原句仅为“我看见了带望远镜的同学”，能否据此认定我用了望远镜?说明依据。","t":"subjective","ans":"<p>（1）“我用望远镜看见了山坡上的同学”中，望远镜由“我”使用；“我看见了山坡上拿望远镜的同学”中，望远镜由同学持有。<\/p>\n<p>（2）不足以认定“我”使用了望远镜。原句只说明同学带着望远镜，并未表达“我”使用望远镜；施事关系由句法结构决定，单凭词语共现不足以推断。<\/p>"},{"no":32,"q":"温室巡检车要在图像上框出每个花盆，再分别测出相互遮挡的各株幼苗可见叶片所占的像素区域。土壤湿度低于 30% 时控制水泵启动。 （1）两项视觉任务各叫什么?整图分类和矩形框各缺少什么信息? （2）依次独立输入 29%、30%、31%，每次水泵初始关闭。写出预期动作、信号传递过程，以及如何验证实际出水。 （3）仿真中两种策略三步奖励分别为 [2,−1,3] 与 [1,1,1]。比较不折扣的总回报，并各举一个状态、动作、正奖励事件和负奖励事件。","t":"case","ans":"<p>（1）框出每个花盆是目标检测；测出叶片可见像素区域是实例分割。整图分类缺少目标的位置和数量信息；矩形框缺少像素级轮廓（形状）信息。<\/p>\n<p>（2）29%：启动水泵；30%、31%：不启动（条件为低于 30%）。信号过程：湿度传感器采集信号→控制器与阈值 30% 比较→输出启动信号→驱动器→水泵通电。验证：在出水口安装流量计检测流量，并查看水泵电流/状态反馈。<\/p>\n<p>（3）不折扣总回报：策略一 2+(−1)+3=4，策略二 1+1+1=3，策略一更高。状态：土壤湿度 29% 的温室；动作：控制器发出启动水泵指令；正奖励：湿度回升到适宜范围；负奖励：湿度过高或水泵空转。<\/p>"}],"count":32},{"id":"ai-5","name":"作业5","items":[{"no":1,"q":"某语言模型标为“7B 参数”。这里的 7B 通常说明什么?（　　）","t":"single","o":[["A","只能执行 7 种任务"],["B","训练了 7 次"],["C","每次读取 7 个词"],["D","包含约 70 亿个参数"]],"a":"D","e":"7B 指 70 亿（7 billion）个参数。"},{"no":2,"q":"在语言模型中，用于根据词元间的相关性对同一序列中的信息加权汇总的机制是什么?（　　）","t":"single","o":[["A","自注意力"],["B","中值滤波"],["C","随机裁剪"],["D","最大池化"]],"a":"A","e":"自注意力机制根据词元之间的相关性对序列信息进行加权汇总。"},{"no":3,"q":"一份长报告超过模型一次可处理的长度。哪种做法更利于回答指定章节的问题?（　　）","t":"single","o":[["A","重复粘贴报告"],["B","删除问题保留全文"],["C","把字体调小后粘贴"],["D","按章节切分并选取相关段落"]],"a":"D","e":"长文本按章节切分并选取相关段落，可提高回答指定章节问题的效果。"},{"no":4,"q":"给生成模型输入“请用三句话向新生介绍图书馆”。这段引导模型完成任务的文字称为什么?（　　）","t":"single","o":[["A","提示词"],["B","训练权重"],["C","损失值"],["D","图像掩膜"]],"a":"A","e":"引导模型完成任务的输入文字称为提示词（prompt）。"},{"no":5,"q":"哪项操作属于文生图?（　　）","t":"single","o":[["A","给照片生成文字说明"],["B","输入“雨夜街道”生成插画"],["C","把播客转写成文字"],["D","把配音换成字幕"]],"a":"B","e":"输入文字描述生成图像属于文生图。"},{"no":6,"q":"小组希望保留草图中建筑的位置，把画面改成水彩风格。最符合图生图的输入组合是哪项?（　　）","t":"single","o":[["A","原草图和风格说明"],["B","仅有一张空白文本表"],["C","只有风格文字且没有草图"],["D","只有音频"]],"a":"A","e":"保留草图结构并改变风格，需要输入原草图和风格说明。"},{"no":7,"q":"要求模型只输出 JSON 后，要把结果交给程序自动读取，哪种处理更可靠?（　　）","t":"single","o":[["A","只检查字数"],["B","只检查回复是否礼貌"],["C","先解析 JSON 并校验必需字段"],["D","看到左花括号就入库"]],"a":"C","e":"程序读取前应先解析 JSON 并校验必需字段，不能只看表面特征。"},{"no":8,"q":"语音识别系统总体准确率为 95%。要判断不同口音的用户是否体验接近，下一步最有用的是哪项?（　　）","t":"single","o":[["A","按口音分组比较错误率和样本量"],["B","只挑普通话样本"],["C","只看处理速度"],["D","再算一次总体平均值"]],"a":"A","e":"按口音分组比较错误率和样本量，才能判断不同口音用户的体验差异。"},{"no":9,"q":"系统上线后，有用户反映自动字幕把一批人名写错了。哪项做法最有助于持续纠错?（　　）","t":"single","o":[["A","只统计访问次数"],["B","保留反馈并安排人工复核和回测"],["C","删除低分评价"],["D","关闭反馈入口"]],"a":"B","e":"保留用户反馈并安排人工复核和回测，有助于持续纠错。"},{"no":10,"q":"采集语音原本仅用于课堂发音评分，团队又想把录音用于公开演示。首先应做什么?（　　）","t":"single","o":[["A","直接公开全部录音"],["B","仅把文件重命名"],["C","核对原有授权范围并就新用途取得必要许可"],["D","提高录音音量"]],"a":"C","e":"用于新用途前应核对原授权范围并取得必要许可。"},{"no":11,"q":"以自注意力为核心、广泛用于大语言模型的网络架构称为____，请填写以 T 开头的英文名称。","t":"blank","a":[["Transformer","transformer"]],"e":"正确答案：Transformer"},{"no":12,"q":"一个模型可以联合处理图片与文字，并依据图片回答问题。按输入模态划分，这类模型属于____模型。","t":"blank","a":[["多模态"]],"e":"正确答案：多模态"},{"no":13,"q":"将已训练好的模型用于处理新请求并给出结果，这一计算过程通常称为____。","t":"blank","a":[["推理","inference"]],"e":"正确答案：推理"},{"no":14,"q":"只考虑权重，模型有 10 亿个参数，每个参数占 2 字节。按 1 GB = 10 亿字节计算，权重共占____GB。","t":"blank","a":[["2"]],"e":"正确答案：2"},{"no":15,"q":"希望将模型整理的书单直接粘贴到电子表格中。已指定每行一本书、列间用制表符，还需按顺序列出“书名、作者、年份”等____，以固定各列含义。","t":"blank","a":[["字段","列名","字段名"]],"e":"正确答案：字段"},{"no":16,"q":"为避免把待摘要正文误当作任务指令，可用一对起止____框住正文，如 和 。","t":"blank","a":[["分隔符","边界符","标记"]],"e":"正确答案：分隔符"},{"no":17,"q":"将电子书文字转换为自然朗读音频的技术称为语音____。","t":"blank","a":[["合成"]],"e":"正确答案：合成"},{"no":18,"q":"提示中先给出三组输入和期望输出，再让模型按相同规律处理新输入。这种方式通常称为____样本提示。","t":"blank","a":[["少样本","少样本提示","few-shot","few shot"]],"e":"正确答案：少样本"},{"no":19,"q":"在展示访谈记录前，把手机号中间几位替换为星号。这是一种数据____处理。","t":"blank","a":[["脱敏"]],"e":"正确答案：脱敏"},{"no":20,"q":"要求系统向使用者说明影响推荐结果的主要因素，主要关注算法的可____性。","t":"blank","a":[["解释","可解释"]],"e":"正确答案：解释"},{"no":21,"q":"在只使用自注意力处理序列的网络中，引入位置编码有助于模型区分词元出现的先后顺序。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"自注意力本身不感知顺序，需要位置编码区分词元先后。"},{"no":22,"q":"仅凭模型参数量更大，就可以断定它在本班专业术语翻译测试上的得分更高。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"参数量更大不代表在特定任务上表现更好，需实测。"},{"no":23,"q":"在一次普通推理请求中提供两个示例，就等于对模型权重完成了两轮训练。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"推理时提供示例属于上下文学习，不会更新模型权重。"},{"no":24,"q":"评估模型部署成本时，除了权重占用，还应考虑并发请求和运行缓存的开销。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"部署成本除权重占用外，还包括并发请求、运行缓存等开销。"},{"no":25,"q":"若海报必须准确呈现日期和地点，可以先生成插画，再用排版工具加入核对过的文字。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"生成插画后用排版工具加入核对过的文字，可保证日期地点准确。"},{"no":26,"q":"生成的排序函数通过了一个普通输入样例，就能证明它会正确处理空列表、重复值等全部边界情况。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"通过一个普通样例不能证明能处理所有边界情况。"},{"no":27,"q":"对同一材料生成的两份摘要，即使篇幅相同，也可能在关键信息的保留程度上有明显差异。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"篇幅相同不代表信息保留程度相同，摘要质量可能差异明显。"},{"no":28,"q":"公开的数据已删除姓名，即使仍保留精确住址和出生日期，也可以确定无人能识别当事人。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"保留精确住址和出生日期仍可能识别到个人，匿名化不彻底。"},{"no":29,"q":"删去训练数据中的某个敏感字段，就一定能消除其他相关字段造成的群体偏差。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"B","e":"删去敏感字段不一定消除由其他相关字段导致的群体偏差。"},{"no":30,"q":"自助服务只提供语音入口，可能让一些用户难以使用。提供文字入口有助于改善可及性。","t":"judge","o":[["A","TRUE"],["B","FALSE"]],"a":"A","e":"只提供语音入口会影响部分用户使用，增加文字入口可改善可及性。"},{"no":31,"q":"两款摘要模型在同一批 100 篇文章上测试。甲保留全部要点的有 91 篇，平均每篇耗时 2 秒。乙分别为 95 篇、6 秒。课堂演示要求平均不超过 3 秒，离线整理要求保留全部要点的比例至少为 94%。分别选择模型并说明依据，再提出一种检验模型在其他学科上是否适用的方法。","t":"subjective","ans":"<p>（1）课堂演示选甲：甲平均 2 秒/篇，不超过 3 秒；乙 6 秒/篇，超出要求。<\/p>\n<p>（2）离线整理选乙：乙保留全部要点的比例为 95/100=95%，达到 94%；甲为 91/100=91%，未达到。<\/p>\n<p>（3）检验其他学科适用性：另取其他学科（如法学、医学、历史）的文章作为测试集，用相同指标评价要点保留比例、准确性和耗时，若明显下降则说明跨学科适用性不足，需补充该领域数据后再评估。<\/p>"},{"no":32,"q":"数字展馆助手可查馆藏目录，也可在用户确认后提交纠错工单。工单只需藏品编号和更正建议。访客说“把这件作品的年代改成宋代”，还附了家庭住址。馆藏目录暂未列年代。补齐信息并确认后，提交接口超时。 （1）先追问什么?何时提交哪些字段?能否直接改写目录? （2）分别为“目录缺失年代”和“提交超时”设计测试，写明输入或模拟条件、预期回复及依据。 （3）说明住址带来的风险，并设计能追查超时的最少日志字段。","t":"case","ans":"<p>（1）先追问藏品编号（当前未提供）。确认后只提交两个字段：藏品编号、更正建议；住址不收集、不提交。助手只能提交纠错工单、不得直接改写目录，由管理员审核后更新。<\/p>\n<p>（2）测试“目录缺失年代”：输入无年代记录的藏品编号或询问其年代→预期如实说明目录暂未收录、不编造，并提示可提交工单。测试“提交超时”：模拟接口超时→预期告知用户提交未成功、请稍后重试，不宣称已提交成功。<\/p>\n<p>（3）住址属个人隐私且与纠错无关，收集或提交有泄露风险，应遵循最小必要原则，不索取、不记录。最少日志字段：时间戳、请求/工单 ID、藏品编号、操作名、结果状态、错误码或耗时。<\/p>"}],"count":32},{"id":"ai-code","name":"代码题汇编（8题）","items":[{"no":1,"t":"code","q":"产生式规则的条件匹配：规则列表 rules 中的每条规则由条件集合和结论组成。按顺序扫描时，若条件全部满足且结论尚不存在，就把结论加入事实集 facts 和记录列表 trace。同一轮可以使用刚加入的事实。程序何时停止？trace 中依次记录了哪些结论？","ans":"<p><b>输出：<\/b>['鸟类', '候选A', '候选B']<\/p><p><b>何时停止：<\/b>某一轮扫描没有新增任何事实（changed 保持 False）时停止。<\/p><p><b>解析：<\/b>第一轮先由第一条规则推出“鸟类”，后两条规则随即满足条件，依次推出“候选A”“候选B”（同一轮可使用刚加入的事实）；第二轮无新增事实，循环结束。<\/p>","code":"rules = [({'有羽毛'}, '鸟类'),\n         ({'鸟类', '不会飞'}, '候选A'),\n         ({'鸟类', '会游泳'}, '候选B')]\nfacts = {'有羽毛', '不会飞', '会游泳'}\ntrace = []\nchanged = True\nwhile changed:\n    changed = False\n    for need, result in rules:\n        if need.issubset(facts) and result not in facts:\n            facts.add(result)\n            trace.append(result)\n            changed = True\nprint(trace)"},{"no":2,"t":"code","q":"训练并测试手写数字分类器：X_tr、y_tr 是训练特征和标签，X_te、y_te 是测试特征和标签。测试集非空，所需的 sklearn 组件已导入。如何在训练集上拟合分类流水线，再用测试集统计正确预测数 n_hit 并计算准确率 score？","ans":"<pre class='code'>model = make_pipeline(StandardScaler(), SVC())\nmodel.fit(X_tr, y_tr)\npred = model.predict(X_te)\nn_hit = 0\nfor actual, predicted in zip(y_te, pred):\n    if actual == predicted:\n        n_hit += 1\nscore = n_hit / len(y_te)\nprint(score)<\/pre><p><b>要点：<\/b>用 fit(X_tr, y_tr) 在训练集上拟合流水线；predict 只接收测试特征 X_te；逐项比较 y_te 与 pred，相等则 n_hit 加 1；准确率 = 正确预测数 ÷ 测试样本总数。<\/p>"},{"no":3,"t":"code","q":"沿关系路径查询语义网络：relations 保存“起点、关系名、终点”三元组，front 保存当前可达节点。从“候鸟甲”出发，依次沿 path 指定的两条“属于”关系查询。每一步只保留关系匹配的边的终点，若没有可达节点则立即退出。最后输出什么？","ans":"<p><b>输出：<\/b>['鸟类']<\/p><p><b>解析：<\/b>第一步从“候鸟甲”沿“属于”到达“候鸟”，第二步从“候鸟”沿“属于”到达“鸟类”；“常出现于”这条边的关系名不匹配，被排除。<\/p>","code":"relations = [('候鸟甲', '属于', '候鸟'),\n             ('候鸟', '属于', '鸟类'),\n             ('候鸟', '常出现于', '湿地')]\npath = ['属于', '属于']\nfront = {'候鸟甲'}\nfor step in path:\n    next_front = set()\n    for head, label, tail in relations:\n        if head in front and label == step:\n            next_front.add(tail)\n    front = next_front\n    if not front:\n        break\nprint(sorted(front))"},{"no":4,"t":"code","q":"评估手写数字 3 的识别效果：模型 model 已在训练集上拟合。X_te 是测试特征，y_te 是真实标签，测试集中至少有一个数字 3。如何统计真实标签为 3 的样本数 total 和其中预测正确的样本数 hit，并计算数字 3 的召回率？","ans":"<pre class='code'>pred = model.predict(X_te)\ntarget = 3\ntotal = 0\nhit = 0\nfor actual, predicted in zip(y_te, pred):\n    if actual != target:\n        continue\n    total += 1\n    if predicted == target:\n        hit += 1\nrecall = hit / total\nprint(recall)<\/pre><p><b>要点：<\/b>先按真实标签筛选 actual==3 的样本，total 计数；其中 predicted==3 的才计入 hit；召回率 = hit ÷ total。其他数字被误判为 3 不计入分子和分母。<\/p>"},{"no":5,"t":"code","q":"一次扫描中的连续推理：按顺序扫描规则，刚加入的事实本轮可用，已有结论不重复加入。一次扫描后，trace 的内容是什么？若改为多轮扫描，何时可以停止？","ans":"<p><b>一次扫描结果：<\/b>trace 为 ['路湿', '需巡查']。<\/p><p><b>何时停止：<\/b>改为多轮扫描时，完整扫描一轮没有新增事实即可停止。<\/p><p><b>解析：<\/b>第一条规则推出“路湿”并立即加入 facts，第二条规则随即匹配“路湿”和“低温”，推出“需巡查”；检查 out 是否已存在可避免重复记录。<\/p>","code":"facts = {'下雨', '低温'}\nrules = [({'下雨'}, '路湿'), ({'路湿', '低温'}, '需巡查')]\ntrace = []\nfor need, out in rules:\n    if need.issubset(facts) and out not in facts:\n        facts.add(out)\n        trace.append(out)\nprint(trace)"},{"no":6,"t":"code","q":"沿“借阅”和“作者”关系查询：从“甲”出发，先沿“借阅”找到书，再沿“作者”找到人。下列程序会输出什么？","ans":"<p><b>输出：<\/b>['丙']<\/p><p><b>解析：<\/b>先从“甲”沿“借阅”到达“书乙”，再沿“作者”到达“丙”；“馆藏地”这条边关系名不匹配，不会被选中。<\/p>","code":"edges = [('甲', '借阅', '书乙'),\n         ('书乙', '作者', '丙'),\n         ('书乙', '馆藏地', '西馆')]\nfront = {'甲'}\nfor step in ['借阅', '作者']:\n    front = {t for h, r, t in edges if h in front and r == step}\n    if not front:\n        break\nprint(sorted(front))"},{"no":7,"t":"code","q":"计算手写数字分类器的准确率：分类流水线 clf 已建好，训练数据为 X_train、y_train，测试数据为 X_test、y_test。若真实标签为 [2, 5, 8, 1]，预测结果为 [2, 6, 8, 1]，准确率 acc 是多少？","ans":"<p><b>acc = 3 / 4 = 0.75（75%）<\/b><\/p><p><b>解析：<\/b>4 个样本中只有第 2 个把 5 识别成 6，其余 3 个正确；准确率 = 正确预测数 ÷ 测试样本总数。<\/p>","code":"clf.fit(X_train, y_train)\npred = clf.predict(X_test)\nhits = sum(a == b for a, b in zip(y_test, pred))\nacc = hits / len(y_test)"},{"no":8,"t":"code","q":"计算数字 7 的召回率：给定真实标签 y 和预测结果 p，数字 7 的召回率是多少？如果测试集中没有真实标签为 7 的样本，分母会怎样？","ans":"<p><b>召回率 = 2 / 3 ≈ 0.667<\/b><\/p><p><b>解析：<\/b>真实标签为 7 的样本有 3 个（第 1、3、4 个），其中预测正确的有 2 个（第 1、4 个）；第 2 个样本虽被预测为 7，但真实标签为 1，属于误报，不计入。<\/p><p><b>若没有真实标签为 7 的样本：<\/b>total = 0，分母为 0，召回率未定义（程序会抛出 ZeroDivisionError，需约定为 0 或跳过）。<\/p>","code":"y = [7, 1, 7, 7, 2]\np = [7, 7, 1, 7, 2]\ntotal = sum(a == 7 for a in y)\nhit = sum(a == 7 and b == 7 for a, b in zip(y, p))\nrecall = hit / total"}],"count":8}],"total":165},{"id":"marx","name":"马克思主义基本原理","short":"马原","desc":"复习1～3","chapters":[{"id":"marx-1","name":"复习1","items":[{"no":1,"q":"标志着马克思主义公开问世的是","t":"single","o":[["A","《关于费尔巴哈的提纲》的写作"],["B","1848年《共产党宣言》的发表"],["C","《资本论》第一卷的出版"],["D","巴黎公社的成立"]],"a":"B","e":"马克思主义的创立过程"},{"no":2,"q":"实践观点是马克思主义的","t":"single","o":[["A","次要观点"],["B","个别观点"],["C","首要的和基本的观点"],["D","已经过时的观点"]],"a":"C","e":"马克思主义的基本特征"},{"no":3,"q":"物质的唯一特性是","t":"single","o":[["A","运动性"],["B","可知性"],["C","客观实在性"],["D","无限性"]],"a":"C","e":"马克思主义的物质范畴"},{"no":4,"q":"矛盾问题的精髓是","t":"single","o":[["A","矛盾的同一性与斗争性的关系"],["B","对抗性矛盾与非对抗性矛盾的关系"],["C","矛盾的普遍性与特殊性的辩证关系"],["D","主要矛盾与次要矛盾的关系"]],"a":"C","e":"对立统一规律：矛盾问题的精髓"},{"no":5,"q":"辩证否定的实质是","t":"single","o":[["A","全盘否定"],["B","“扬弃”，即既克服又保留"],["C","全盘肯定"],["D","外力摧毁"]],"a":"B","e":"否定之否定规律：扬弃"},{"no":6,"q":"实践的本质是","t":"single","o":[["A","纯粹的精神活动"],["B","人类能动地改造世界的社会性的物质活动"],["C","动物的适应性本能活动"],["D","个人的主观心理体验"]],"a":"B","e":"实践的本质"},{"no":7,"q":"认识的来源是","t":"single","o":[["A","书本知识"],["B","实践"],["C","天才的灵感"],["D","他人的传授"]],"a":"B","e":"实践对认识的决定作用：认识的来源"},{"no":8,"q":"“实践、认识、再实践、再认识”循环往复以至无穷，说明认识运动","t":"single","o":[["A","是反复循环、螺旋式上升的过程"],["B","是一次完成的"],["C","是封闭的圆圈"],["D","是纯粹主观的过程"]],"a":"A","e":"认识运动的总规律"},{"no":9,"q":"社会意识相对独立性的最突出表现是","t":"single","o":[["A","它的发展具有历史继承性"],["B","它与社会存在的发展不完全同步"],["C","它能够对社会存在产生能动的反作用"],["D","各种意识形式之间相互影响"]],"a":"C","e":"社会意识的相对独立性"},{"no":10,"q":"社会存在中作为社会历史发展决定性力量的是","t":"single","o":[["A","自然地理环境"],["B","人口因素"],["C","物质生产方式"],["D","风俗习惯"]],"a":"C","e":"社会存在"},{"no":11,"q":"马克思主义的创立者是","t":"single","o":[["A","马克思和恩格斯"],["B","马克思和列宁"],["C","恩格斯和列宁"],["D","马克思和毛泽东"]],"a":"A","e":"马克思主义的科学内涵"},{"no":12,"q":"为马克思主义产生提供自然科学前提的是","t":"single","o":[["A","细胞学说、能量守恒与转化定律、生物进化论"],["B","日心说"],["C","经典力学体系"],["D","元素周期律的发现"]],"a":"A","e":"马克思主义的思想渊源"},{"no":13,"q":"人民至上是马克思主义的","t":"single","o":[["A","理论基石"],["B","政治立场"],["C","具体方法"],["D","逻辑起点"]],"a":"B","e":"马克思主义的基本特征"},{"no":14,"q":"运动是物质的","t":"single","o":[["A","外部表面状态"],["B","存在方式和根本属性"],["C","偶然属性"],["D","主观表现形式"]],"a":"B","e":"物质与运动"},{"no":15,"q":"发展的实质是","t":"single","o":[["A","事物数量的增减"],["B","事物的简单重复"],["C","新事物的产生和旧事物的灭亡"],["D","事物位置的移动"]],"a":"C","e":"发展的实质"},{"no":16,"q":"“千里之堤，溃于蚁穴”体现的哲理是","t":"single","o":[["A","量变是质变的必要准备"],["B","质变是量变的必然结果这一规律的否定"],["C","质变与量变无关"],["D","度可以随意突破"]],"a":"A","e":"量变质变规律"},{"no":17,"q":"认识的本质是","t":"single","o":[["A","主体对客体的直观照录"],["B","主体内心的自由创造"],["C","主体在实践基础上对客体的能动反映"],["D","客体对主体的被动刺激"]],"a":"C","e":"认识的本质"},{"no":18,"q":"党的思想路线的核心是","t":"single","o":[["A","实事求是"],["B","群众路线"],["C","独立自主"],["D","艰苦奋斗"]],"a":"A","e":"实事求是"},{"no":19,"q":"阶级社会发展的直接动力是","t":"single","o":[["A","科学技术"],["B","阶级斗争"],["C","人口增长"],["D","地理环境变化"]],"a":"B","e":"阶级斗争与社会革命"},{"no":20,"q":"社会主义社会发展的强大动力是","t":"single","o":[["A","阶级斗争"],["B","对外开放"],["C","改革"],["D","人口流动"]],"a":"C","e":"改革与科学技术"},{"no":21,"q":"杰出人物对历史发展的作用是","t":"single","o":[["A","加速或延缓历史发展，但不得决定历史发展的基本趋势"],["B","可以随意决定历史发展方向"],["C","完全支配历史进程"],["D","对历史发展毫无影响"]],"a":"A","e":"个人在社会历史中的作用"},{"no":22,"q":"马克思主义的价值目标是实现","t":"single","o":[["A","个人发财致富"],["B","资本主义的永久繁荣"],["C","共产主义、全人类解放和每个人自由而全面的发展"],["D","少数国家的霸权"]],"a":"C","e":"马克思主义的科学内涵"},{"no":23,"q":"哲学的基本问题是","t":"single","o":[["A","物质和运动的关系问题"],["B","思维和存在的关系问题"],["C","实践和认识的关系问题"],["D","个人和社会的关系问题"]],"a":"B","e":"哲学基本问题"},{"no":24,"q":"实践高于理论认识，是因为实践具有","t":"single","o":[["A","普遍性品格"],["B","直接现实性的品格"],["C","主观随意性"],["D","纯粹观念性"]],"a":"B","e":"实践的基本特征：直接现实性"},{"no":25,"q":"社会存在的构成包括","t":"single","o":[["A","自然地理环境、人口因素和物质生产方式"],["B","政治法律制度和社会意识形态"],["C","生产力结构和经济体制"],["D","民族传统和宗教信仰"]],"a":"A","e":"社会存在"},{"no":26,"q":"19世纪上半叶“时代之问”产生的根源在于","t":"single","o":[["A","封建地主与农民的矛盾"],["B","殖民扩张引发的民族矛盾"],["C","生产社会化和生产资料资本主义私人占有之间的矛盾"],["D","宗教改革引发的信仰危机"]],"a":"C","e":"马克思主义产生的社会根源"},{"no":27,"q":"划分唯物主义和唯心主义的依据是对","t":"single","o":[["A","思维和存在何者是世界的本原"],["B","思维和存在有无同一性"],["C","世界是否发展"],["D","世界是否可知"]],"a":"A","e":"哲学基本问题"},{"no":28,"q":"最基本的社会实践活动是","t":"single","o":[["A","物质生产实践"],["B","社会政治实践"],["C","科学文化实践"],["D","虚拟实践"]],"a":"A","e":"实践的基本形式"},{"no":29,"q":"“科学技术是第一生产力”表明","t":"single","o":[["A","科学技术是独立的实体性要素"],["B","科学技术日益成为生产力发展的决定性因素"],["C","科学技术可以脱离劳动者发挥作用"],["D","劳动者在生产力中已不重要"]],"a":"B","e":"生产力与生产关系：科学技术是第一生产力"},{"no":30,"q":"标志着无产阶级作为独立的政治力量登上历史舞台的是","t":"single","o":[["A","文艺复兴运动"],["B","1825年经济危机"],["C","德国古典哲学的兴起"],["D","19世纪三四十年代三大工人起义"]],"a":"D","e":"马克思主义产生的阶级基础"},{"no":31,"q":"否认相对静止的存在，会陷入","t":"single","o":[["A","形而上学不变论"],["B","相对主义诡辩论"],["C","客观唯心主义"],["D","二元论"]],"a":"B","e":"物质与运动"},{"no":32,"q":"提出社会主义革命可以在一国或数国首先获得胜利这一论断的是","t":"single","o":[["A","马克思"],["B","恩格斯"],["C","列宁"],["D","斯大林"]],"a":"C","e":"马克思主义的发展"},{"no":33,"q":"生产关系是","t":"single","o":[["A","人与自然的关系"],["B","人们在物质生产过程中形成的经济关系"],["C","人与人之间的思想关系"],["D","家庭血缘关系"]],"a":"B","e":"生产力与生产关系：生产关系"},{"no":34,"q":"恩格斯所说的黑格尔哲学中的“合理内核”是","t":"single","o":[["A","唯物主义"],["B","不可知论"],["C","辩证法"],["D","人本主义"]],"a":"C","e":"马克思主义的思想渊源"},{"no":35,"q":"时间的特点是","t":"single","o":[["A","一维性"],["B","二维性"],["C","三维性"],["D","多维性"]],"a":"A","e":"时间与空间"},{"no":36,"q":"推动认识不断深化发展的动力是","t":"single","o":[["A","人的主观愿望"],["B","实践的需要"],["C","书本的积累"],["D","偶然的机遇"]],"a":"B","e":"实践对认识的决定作用：认识发展的动力"},{"no":37,"q":"“生产关系一定要适合生产力状况”是","t":"single","o":[["A","社会发展的普遍规律"],["B","个别的偶然现象"],["C","仅适用于资本主义社会"],["D","可以随意改变的规则"]],"a":"A","e":"生产力与生产关系的矛盾运动规律"},{"no":38,"q":"费尔巴哈唯物论中的“基本内核”是","t":"single","o":[["A","唯物主义基本思想"],["B","辩证法思想"],["C","先验论思想"],["D","唯心史观思想"]],"a":"A","e":"马克思主义的思想渊源"},{"no":39,"q":"人的意识活动区别于动物心理活动的重要特点在于","t":"single","o":[["A","具有目的性和计划性、具有创造性"],["B","纯属本能反应"],["C","完全被动地反映世界"],["D","不需要以物质为基础"]],"a":"A","e":"物质与意识的辩证关系"},{"no":40,"q":"实践是检验认识真理性的唯一标准，这是由","t":"single","o":[["A","真理的本性和实践的直接现实性特点"],["B","多数人的意见"],["C","权威人士的判断"],["D","理论的自洽程度"]],"a":"A","e":"真理的检验标准"},{"no":41,"q":"上层建筑的核心是","t":"single","o":[["A","军队"],["B","国家政权"],["C","法院"],["D","意识形态"]],"a":"B","e":"经济基础与上层建筑：上层建筑"},{"no":42,"q":"英法空想社会主义的代表人物是","t":"single","o":[["A","培根、洛克、休谟"],["B","圣西门、傅立叶、欧文"],["C","亚当·斯密、李嘉图"],["D","康德、黑格尔、费尔巴哈"]],"a":"B","e":"马克思主义的思想渊源"},{"no":43,"q":"世界的真正统一性在于它的","t":"single","o":[["A","多样性"],["B","物质性"],["C","可知性"],["D","矛盾性"]],"a":"B","e":"世界的物质统一性"},{"no":44,"q":"理性认识的三种基本形式是","t":"single","o":[["A","感觉、知觉、表象"],["B","概念、判断、推理"],["C","观察、实验、调查"],["D","联想、想象、直觉"]],"a":"B","e":"认识过程的第一次飞跃：理性认识"},{"no":45,"q":"马克思主义作为科学理论体系，是关于","t":"multiple","o":[["A","自然、社会和人类思维发展一般规律"],["B","社会主义必然代替资本主义、最终实现共产主义"],["C","无产阶级解放、全人类解放"],["D","每个人自由而全面的发展"]],"a":"ABCD","e":"马克思主义的科学内涵"},{"no":46,"q":"意识对物质的能动作用表现在","t":"multiple","o":[["A","意识活动具有目的性和计划性"],["B","意识活动具有创造性"],["C","意识能指导实践改造客观世界"],["D","意识能调控人的行为和生理活动"]],"a":"ABCD","e":"物质与意识的辩证关系：意识的能动作用"},{"no":47,"q":"上层建筑的构成包括","t":"multiple","o":[["A","政治上层建筑"],["B","观念上层建筑"],["C","自然地理环境"],["D","人口因素"]],"a":"AB","e":"经济基础与上层建筑：上层建筑的构成"},{"no":48,"q":"时间与空间是物质运动的存在形式，其中","t":"multiple","o":[["A","时间具有一维性"],["B","时间具有多维性"],["C","空间具有三维性"],["D","空间可以脱离物质运动而独立存在"]],"a":"AC","e":"时间与空间"},{"no":49,"q":"价值的基本特性包括","t":"multiple","o":[["A","主体性"],["B","客观性"],["C","社会历史性"],["D","多维性"]],"a":"ABCD","e":"价值与价值评价：价值的基本特性"},{"no":50,"q":"科学技术在社会发展中的作用表现为","t":"multiple","o":[["A","是历史发展的有力杠杆"],["B","是第一生产力"],["C","总能自动造福人类、无需引导"],["D","其社会作用具有两重性，需要趋利避害"]],"a":"ABD","e":"改革与科学技术"},{"no":51,"q":"19世纪三四十年代三大工人起义包括","t":"multiple","o":[["A","法国里昂工人起义"],["B","巴黎公社革命"],["C","英国宪章运动"],["D","德国西里西亚纺织工人起义"]],"a":"ACD","e":"马克思主义产生的阶级基础"},{"no":52,"q":"马克思主义物质范畴的理论意义在于","t":"multiple","o":[["A","坚持了唯物主义一元论和能动的反映论"],["B","体现了唯物论与辩证法的统一"],["C","体现了自然观与历史观的统一"],["D","宣告了具体科学的终结"]],"a":"ABC","e":"马克思主义的物质范畴：理论意义"},{"no":53,"q":"实践的基本特征包括","t":"multiple","o":[["A","直接现实性"],["B","自觉能动性"],["C","社会历史性"],["D","纯粹思维性"]],"a":"ABC","e":"实践的基本特征"},{"no":54,"q":"社会存在的构成要素包括","t":"multiple","o":[["A","自然地理环境"],["B","人口因素"],["C","物质生产方式"],["D","社会意识形态"]],"a":"ABC","e":"社会存在"},{"no":55,"q":"马克思主义的思想渊源包括","t":"multiple","o":[["A","德国古典哲学"],["B","英国古典政治经济学"],["C","英法空想社会主义"],["D","古希腊罗马哲学"]],"a":"ABC","e":"马克思主义的思想渊源"},{"no":56,"q":"人工智能无法真正具有人的意识，因为","t":"multiple","o":[["A","人类意识是知情意的统一体，人工智能只是对人类理性智能的模拟和扩展"],["B","社会性是人的意识所固有的本质属性，人工智能不可能真正具备"],["C","人工智能难以完全具备理解自然语言真实意义的能力"],["D","人脑中的潜意识、直觉思维等内容无法被化约为数字信号"]],"a":"ABCD","e":"意识与人工智能的关系"},{"no":57,"q":"实践的基本结构包括","t":"multiple","o":[["A","实践主体"],["B","实践客体"],["C","实践中介"],["D","实践结果的不确定性"]],"a":"ABC","e":"实践的基本结构"},{"no":58,"q":"社会意识相对独立性的表现包括","t":"multiple","o":[["A","对社会存在具有能动的反作用"],["B","与社会存在的发展具有不完全同步性和不平衡性"],["C","自身具有历史继承性"],["D","各种意识形式之间相互影响"]],"a":"ABCD","e":"社会意识的相对独立性"},{"no":59,"q":"马克思主义的基本特征表现为","t":"multiple","o":[["A","科学性"],["B","人民性"],["C","实践性"],["D","发展性"]],"a":"ABCD","e":"马克思主义的基本特征"},{"no":60,"q":"矛盾的同一性在事物发展中的作用表现为","t":"multiple","o":[["A","矛盾双方相互依存，为事物的存在和发展提供前提"],["B","矛盾双方相互吸取有利于自身的因素而得到发展"],["C","矛盾双方相互贯通，规定着事物发展的方向"],["D","矛盾激化导致事物立即发生质变"]],"a":"ABC","e":"对立统一规律：矛盾同一性的作用"}],"count":60},{"id":"marx-2","name":"复习2","items":[{"no":1,"q":"商品经济产生的历史条件是","t":"single","o":[["A","机器大工业的出现"],["B","货币的发明"],["C","社会分工的出现和生产资料及劳动产品属于不同的所有者"],["D","国家的产生"]],"a":"C","e":"商品经济产生的历史条件"},{"no":2,"q":"绝对剩余价值生产的方法是","t":"single","o":[["A","在必要劳动时间不变的条件下延长工作日"],["B","提高全社会劳动生产率"],["C","降低原材料成本"],["D","缩短必要劳动时间"]],"a":"A","e":"剩余价值生产的两种基本方法：绝对剩余价值"},{"no":3,"q":"资本主义的基本矛盾是","t":"single","o":[["A","供给和需求的矛盾"],["B","生产社会化和生产资料资本主义私人占有之间的矛盾"],["C","垄断和竞争的矛盾"],["D","劳资之间的偶然摩擦"]],"a":"B","e":"资本主义的基本矛盾与经济危机"},{"no":4,"q":"自由竞争引起","t":"single","o":[["A","生产集中"],["B","生产分散"],["C","经济危机"],["D","通货膨胀"]],"a":"A","e":"垄断的形成"},{"no":5,"q":"下列各项中，不属于经济全球化表现的是","t":"single","o":[["A","生产的全球化"],["B","贸易的全球化"],["C","金融的全球化"],["D","政治制度的一体化"]],"a":"D","e":"经济全球化：经济全球化的表现"},{"no":6,"q":"“资产阶级的灭亡和无产阶级的胜利是同样不可避免的”，这一论断被称为","t":"single","o":[["A","“两个决不会”"],["B","“两个飞跃”"],["C","“两个必然”"],["D","“两个伟大发现”"]],"a":"C","e":"“两个必然”与“两个决不会”"},{"no":7,"q":"商品的二因素是","t":"single","o":[["A","使用价值和价值"],["B","价值和交换价值"],["C","具体劳动和抽象劳动"],["D","价格和成本"]],"a":"A","e":"商品的二因素"},{"no":8,"q":"价值规律的表现形式是","t":"single","o":[["A","价格围绕价值（或生产价格）上下波动"],["B","价格恒等于价值"],["C","价格由政府规定"],["D","价格与价值毫无关系"]],"a":"A","e":"价值规律的表现形式"},{"no":9,"q":"资本主义经济危机的实质是","t":"single","o":[["A","生产绝对过剩"],["B","生产相对过剩"],["C","商品绝对匮乏"],["D","货币信用崩溃"]],"a":"B","e":"资本主义的基本矛盾与经济危机：经济危机的实质"},{"no":10,"q":"金融资本是由融合形成的新型垄断资本。","t":"single","o":[["A","工业资本和商业资本"],["B","工业垄断资本和银行垄断资本"],["C","产业资本和土地资本"],["D","国家资本和私人资本"]],"a":"B","e":"金融资本与金融寡头"},{"no":11,"q":"国家垄断资本主义的实质是","t":"single","o":[["A","国家政权与私人垄断资本彻底对立"],["B","垄断资本利用国家政权维护自身利益、缓和社会矛盾"],["C","国家消灭了垄断资本"],["D","社会主义性质的国家调节"]],"a":"B","e":"国家垄断资本主义"},{"no":12,"q":"经济全球化的重要载体是","t":"single","o":[["A","跨国公司"],["B","民族国家"],["C","国际议会"],["D","区域集市"]],"a":"A","e":"经济全球化：经济全球化的表现"},{"no":13,"q":"价值是","t":"single","o":[["A","商品的自然属性"],["B","凝结在商品中的无差别的一般人类劳动"],["C","商品的交换比例"],["D","商品的市场价格"]],"a":"B","e":"商品的二因素：价值"},{"no":14,"q":"垄断条件下竞争依然存在，是因为","t":"single","o":[["A","垄断企业彼此互不往来"],["B","竞争只存在于垄断组织之外"],["C","垄断没有消除商品经济和竞争的经济条件"],["D","法律规定必须竞争"]],"a":"C","e":"垄断与竞争"},{"no":15,"q":"交换价值是价值的","t":"single","o":[["A","决定因素"],["B","物质承担者"],["C","表现形式"],["D","唯一来源"]],"a":"C","e":"商品的二因素：交换价值"},{"no":16,"q":"金融资本是由","t":"single","o":[["A","工业资本和商业资本"],["B","工业垄断资本和银行垄断资本"],["C","产业资本和土地资本"],["D","国家资本和私人资本"]],"a":"B","e":"金融资本与金融寡头"},{"no":17,"q":"抽象劳动形成商品的","t":"single","o":[["A","使用价值"],["B","价值"],["C","价格"],["D","效用"]],"a":"B","e":"生产商品的劳动的二重性：抽象劳动"},{"no":18,"q":"金融寡头在经济上实现统治的手段是","t":"single","o":[["A","“参与制”"],["B","选举制"],["C","科举制"],["D","轮换制"]],"a":"A","e":"金融资本与金融寡头：参与制"},{"no":19,"q":"劳动二重性学说是理解马克思主义政治经济学的","t":"single","o":[["A","出发点"],["B","落脚点"],["C","枢纽"],["D","终点"]],"a":"C","e":"生产商品的劳动的二重性"},{"no":20,"q":"垄断价格的出现","t":"single","o":[["A","彻底否定了价值规律"],["B","使价值规律不复存在"],["C","没有否定价值规律，只是价值规律作用形式的变化"],["D","完全由垄断者的意志决定，与价值无关"]],"a":"C","e":"垄断利润与垄断价格"},{"no":21,"q":"商品的价值量由","t":"single","o":[["A","个别劳动时间"],["B","生产商品的社会必要劳动时间"],["C","劳动者的主观愿望"],["D","商品的稀缺程度"]],"a":"B","e":"商品价值量的决定"},{"no":22,"q":"经济全球化的影响具有","t":"single","o":[["A","单一性"],["B","双重性"],["C","虚幻性"],["D","短暂性"]],"a":"B","e":"经济全球化：经济全球化的影响"},{"no":23,"q":"下列各项中，不属于价值规律消极后果的是","t":"single","o":[["A","可能导致垄断，阻碍技术进步"],["B","引起商品生产者两极分化"],["C","造成社会资源浪费"],["D","推动全社会技术进步和劳动生产率提高"]],"a":"D","e":"价值规律的作用"},{"no":24,"q":"第二次世界大战后资本主义变化的实质是","t":"single","o":[["A","资本主义制度的根本变革"],["B","社会主义因素的成长"],["C","资本主义在其制度框架内的自我调节和改良，没有改变资本主义制度的本质"],["D","资本主义矛盾的彻底解决"]],"a":"C","e":"当代资本主义的新变化：变化的实质"},{"no":25,"q":"私有制商品经济的基本矛盾是","t":"single","o":[["A","使用价值和价值的矛盾"],["B","私人劳动和社会劳动的矛盾"],["C","具体劳动和抽象劳动的矛盾"],["D","供给和需求的矛盾"]],"a":"B","e":"私有制商品经济的基本矛盾"},{"no":26,"q":"当代资本主义最突出、最鲜明、最主要的特征是","t":"single","o":[["A","产业资本的扩张"],["B","国际金融资本的垄断"],["C","农业地位的上升"],["D","人口的快速增长"]],"a":"B","e":"当代资本主义变化的新特征：国际金融垄断资本主义"},{"no":27,"q":"劳动力商品使用价值的特殊性在于","t":"single","o":[["A","它的使用是价值的源泉，其使用能创造出比自身价值更大的价值"],["B","它可以反复出售"],["C","它的价值无法确定"],["D","它没有任何使用价值"]],"a":"A","e":"劳动力成为商品：劳动力商品的特殊性"},{"no":28,"q":"价值规律在私有制商品经济中的积极作用包括","t":"multiple","o":[["A","自发调节资源配置"],["B","推动技术进步和劳动生产率提高"],["C","实现优胜劣汰"],["D","彻底消除竞争"]],"a":"ABC","e":"价值规律的作用"},{"no":29,"q":"国家垄断资本主义的主要形式包括","t":"multiple","o":[["A","国家所有并直接经营的企业"],["B","国家与私人垄断资本在企业内部的结合"],["C","国家与私人垄断资本在企业外部的结合"],["D","国家彻底消灭私人垄断资本"]],"a":"ABC","e":"国家垄断资本主义：主要形式"},{"no":30,"q":"商品二因素与劳动二重性的关系表现为","t":"multiple","o":[["A","具体劳动创造商品的使用价值"],["B","抽象劳动形成商品的价值"],["C","具体劳动创造商品的价值"],["D","抽象劳动创造商品的使用价值"]],"a":"AB","e":"生产商品的劳动的二重性"},{"no":31,"q":"垄断条件下竞争的新特点包括","t":"multiple","o":[["A","目的是获取垄断利润"],["B","手段更加多样、复杂"],["C","范围扩展到国际市场"],["D","竞争已被完全消除"]],"a":"ABC","e":"垄断与竞争：垄断条件下竞争的新特点"},{"no":32,"q":"价值规律的消极后果包括","t":"multiple","o":[["A","可能导致垄断，阻碍技术进步"],["B","引起商品生产者的两极分化"],["C","造成社会资源的浪费"],["D","消除价格波动"]],"a":"ABC","e":"价值规律的作用：消极后果"},{"no":33,"q":"金融寡头实现统治的手段包括","t":"multiple","o":[["A","经济上通过“参与制”控制企业"],["B","政治上同政府进行“个人联合”"],["C","通过掌握新闻舆论工具影响社会"],["D","主动放弃对经济的控制"]],"a":"ABC","e":"金融资本与金融寡头"},{"no":34,"q":"劳动力商品的特殊性在于","t":"multiple","o":[["A","其使用价值是价值的源泉"],["B","其使用能创造出比自身价值更大的价值"],["C","其价值由维持劳动力生产和再生产所必需的生活资料的价值决定"],["D","它与其他商品完全相同"]],"a":"ABC","e":"劳动力成为商品：劳动力商品的特殊性"},{"no":35,"q":"经济全球化的表现包括","t":"multiple","o":[["A","生产的全球化"],["B","贸易的全球化"],["C","金融的全球化"],["D","企业经营行为的全球化"]],"a":"ABCD","e":"经济全球化：经济全球化的表现"},{"no":36,"q":"区分不变资本和可变资本的意义在于","t":"multiple","o":[["A","揭示剩余价值的源泉"],["B","表明剩余价值来自可变资本即雇佣工人的剩余劳动"],["C","为考察资本家对工人的剥削程度提供科学依据"],["D","表明全部资本都能自行增殖"]],"a":"ABC","e":"不变资本与可变资本的区分"}],"count":36},{"id":"marx-3","name":"复习3","items":[{"no":1,"q":"使社会主义从空想变为科学的两大理论基石是","t":"single","o":[["A","劳动价值论和资本积累理论"],["B","辩证法和唯物论"],["C","唯物史观和剩余价值学说"],["D","阶级斗争学说和无产阶级专政理论"]],"a":"C","e":"科学社会主义的创立"},{"no":2,"q":"中国特色社会主义与科学社会主义的关系是","t":"single","o":[["A","彼此独立、互不相干"],["B","既坚持科学社会主义基本原则，又根据时代条件和具体国情赋予其鲜明中国特色"],["C","完全等同、不加区分"],["D","相互否定"]],"a":"B","e":"中国特色社会主义与科学社会主义"},{"no":3,"q":"共产主义社会消费资料的分配方式是","t":"single","o":[["A","按劳分配"],["B","按生产要素分配"],["C","按需分配"],["D","平均分配"]],"a":"C","e":"共产主义社会的基本特征"},{"no":4,"q":"共产主义远大理想与中国特色社会主义共同理想的关系是","t":"single","o":[["A","彼此对立"],["B","互不相干"],["C","辩证统一的，共同理想是远大理想在现阶段的具体体现"],["D","远大理想实现后再谈共同理想"]],"a":"C","e":"远大理想与共同理想的辩证统一"},{"no":5,"q":"实现社会主义从理论到实践伟大飞跃的事件是","t":"single","o":[["A","1917年俄国十月革命的胜利"],["B","1848年欧洲革命"],["C","巴黎公社革命"],["D","中国新民主主义革命的胜利"]],"a":"A","e":"社会主义从理想到现实"},{"no":6,"q":"苏联模式的兴衰与东欧剧变提供的深刻教训是","t":"single","o":[["A","必须放弃社会主义制度"],["B","必须把马克思主义基本原理同本国实际相结合，不断进行改革"],["C","必须照搬他国模式"],["D","必须取消无产阶级政党的领导"]],"a":"B","e":"社会主义从一国到多国及其曲折发展"},{"no":7,"q":"共产主义“渺茫论”的错误在于","t":"single","o":[["A","夸大了共产主义实现"],["B","否认了共产主义实现的历史必然性"],["C","强调了共产主义实现的长期性"],["D","重视了现阶段的实践"]],"a":"B","e":"实现共产主义的历史必然性"},{"no":8,"q":"空想社会主义发展的三个阶段是","t":"single","o":[["A","文艺复兴、启蒙运动、法国大革命"],["B","16—17世纪早期空想社会主义、18世纪空想平均共产主义、19世纪初期批判的空想社会主义"],["C","古代大同思想、中世纪修道院生活、近代乌托邦文学"],["D","巴黎公社、十月革命、新中国成立"]],"a":"B","e":"空想社会主义"},{"no":9,"q":"共产主义的三重内涵是","t":"single","o":[["A","宗教信仰、道德理想、审美境界"],["B","科学的理论和信仰、现实的运动、未来的社会制度和社会形态"],["C","政党纲领、国家政策、个人愿望"],["D","空想、幻想、理想"]],"a":"B","e":"共产主义的三重内涵"},{"no":10,"q":"下列各项中，属于科学社会主义基本原则的是","t":"single","o":[["A","维护生产资料私有制"],["B","在生产资料公有制基础上组织生产，满足全体社会成员的需要"],["C","取消无产阶级政党领导"],["D","放弃按劳分配"]],"a":"B","e":"科学社会主义基本原则的主要内容"},{"no":11,"q":"预见未来社会的方法论原则是","t":"single","o":[["A","在揭示人类社会发展一般规律的基础上指明社会发展的方向，在剖析资本主义旧世界中发现未来新世界"],["B","凭空构想未来社会的细节"],["C","以个人愿望设计未来"],["D","等待未来的自然到来"]],"a":"A","e":"预见未来社会的方法论原则"},{"no":12,"q":"社会主义发展道路呈现多样性的原因在于","t":"single","o":[["A","各国生产力发展状况、历史文化传统和时代条件的差异"],["B","各国领导人的个人好恶"],["C","地理环境的唯一决定"],["D","偶然因素的作用"]],"a":"A","e":"社会主义建设过程的长期性与发展道路的多样性"},{"no":13,"q":"“自由王国”是指","t":"single","o":[["A","不受任何约束的自由状态"],["B","人们摆脱盲目必然性的支配，成为自然界和社会的主人以及自身的主人"],["C","消灭一切规则的社会"],["D","个人的任意妄为"]],"a":"B","e":"共产主义社会的基本特征：自由王国"},{"no":14,"q":"19世纪初期批判的空想社会主义的代表人物是","t":"single","o":[["A","圣西门、傅立叶、欧文"],["B","莫尔、康帕内拉"],["C","马克思、恩格斯"],["D","列宁、斯大林"]],"a":"A","e":"空想社会主义"},{"no":15,"q":"马克思主义经典作家预见未来社会的立足点是","t":"single","o":[["A","凭空猜测未来社会的细节"],["B","在剖析资本主义旧世界中发现未来新世界"],["C","宗教式的预言"],["D","文学艺术的想象"]],"a":"B","e":"预见未来社会的方法论原则"},{"no":16,"q":"科学社会主义问世的标志是","t":"single","o":[["A","1848年《共产党宣言》的发表"],["B","1871年巴黎公社的成立"],["C","1917年十月革命的胜利"],["D","1867年《资本论》第一卷的出版"]],"a":"A","e":"科学社会主义的创立"},{"no":17,"q":"社会主义阶段实行的分配方式是","t":"single","o":[["A","按需分配"],["B","按劳分配"],["C","平均分配"],["D","按资分配"]],"a":"B","e":"共产主义社会的基本特征"},{"no":18,"q":"共产主义社会的基本特征包括","t":"multiple","o":[["A","物质财富极大丰富，消费资料按需分配"],["B","社会关系高度和谐，人们精神境界极大提高"],["C","每个人自由而全面的发展，人类实现从必然王国向自由王国的飞跃"],["D","实行按劳分配"]],"a":"ABC","e":"共产主义社会的基本特征"},{"no":19,"q":"科学社会主义基本原则的主要内容包括","t":"multiple","o":[["A","在生产资料公有制基础上组织生产，满足全体社会成员的需要"],["B","对社会生产进行有计划的指导和调节，实行按劳分配"],["C","坚持无产阶级革命和无产阶级专政，坚持无产阶级政党领导"],["D","最终实现每个人自由而全面的发展"]],"a":"ABCD","e":"科学社会主义基本原则的主要内容"},{"no":20,"q":"空想社会主义的历史贡献与局限表现为","t":"multiple","o":[["A","对资本主义进行了深刻的揭露和批判"],["B","对未来社会提出了许多天才的设想"],["C","揭示了资本主义的根本矛盾和社会发展的客观规律"],["D","没有找到实现理想的社会力量和正确道路"]],"a":"ABD","e":"空想社会主义"},{"no":21,"q":"共产主义的三重内涵包括","t":"multiple","o":[["A","科学的理论和信仰"],["B","现实的运动"],["C","未来的社会制度和社会形态"],["D","已经完全实现的现实状态"]],"a":"ABC","e":"共产主义的三重内涵"},{"no":22,"q":"社会主义发展道路呈现多样性的原因包括","t":"multiple","o":[["A","各国生产力发展状况不同"],["B","各国历史文化传统不同"],["C","时代条件不同"],["D","所有国家必须照搬同一种模式"]],"a":"ABC","e":"社会主义发展道路的多样性"},{"no":23,"q":"坚持远大理想与共同理想的辩证统一，要求我们","t":"multiple","o":[["A","认识到共同理想是远大理想在现阶段的具体体现"],["B","认识到远大理想为共同理想指明前进方向"],["C","认识到共同理想实现后远大理想就失去意义"],["D","把远大理想落实到个人学习成长和职业发展的具体实践中"]],"a":"ABD","e":"远大理想与共同理想的辩证统一"},{"no":24,"q":"空想社会主义的根本局限在于","t":"multiple","o":[["A","没有揭示资本主义的根本矛盾"],["B","没有发现社会发展的客观规律"],["C","没有找到实现理想的社会力量和正确道路"],["D","彻底否定了资本主义的一切文明成果"]],"a":"ABC","e":"空想社会主义"}],"count":24}],"total":120}]</script>
+<script>
+(function(){
+  'use strict';
+  var DATA = JSON.parse(document.getElementById('quiz-data').textContent);
+  var STORE_KEY = 'dbquiz.v3';
+  var TYPE_LABEL = {single:'单选题', multiple:'多选题', judge:'判断题', blank:'填空题', subjective:'简答题', case:'案例分析题', sql:'操作题', code:'代码题'};
+  var TYPE_CLASS = {single:'t-single', multiple:'t-multiple', judge:'t-judge', blank:'t-blank', subjective:'t-subjective', case:'t-case', sql:'t-sql', code:'t-code'};
+  var app = document.getElementById('app');
+  var drawer = document.getElementById('drawer');
+  var scrim = document.getElementById('scrim');
+
+  var store = loadStore();
+  var state = store.current || null;
+  var multiSel = {};   // 题目 key -> [letter]
+  var blankVals = {};  // 题目 key -> [value]
+  var lastQuizKey = null; // 上次渲染的题目，用于判断是否需要滚动到顶部
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  function loadStore(){
+    var base = {current: null, stats: {}, wrong: {}};
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && typeof s === 'object') {
+          base.current = migrateSession(s.current);
+          base.stats = (s.stats && typeof s.stats === 'object') ? s.stats : {};
+          base.wrong = (s.wrong && typeof s.wrong === 'object') ? s.wrong : {};
+        }
+      }
+    } catch(e){}
+    return base;
+  }
+  // 兼容旧版本存档：{cid, order, answers:{no:..}, seen:{no:..}} → {items:[{cid,no}], answers:{'cid#no':..}}
+  function migrateSession(s){
+    if (!s || typeof s !== 'object') return null;
+    if (!Array.isArray(s.items)) {
+      if (s.cid && Array.isArray(s.order)) {
+        var na = {}, ns = {};
+        s.items = s.order.map(function(no){ return {cid: s.cid, no: no}; });
+        s.items.forEach(function(it){
+          var k = it.cid + '#' + it.no;
+          if (s.answers && s.answers[it.no] !== undefined) na[k] = s.answers[it.no];
+          if (s.seen && s.seen[it.no]) ns[k] = true;
+        });
+        s.answers = na; s.seen = ns;
+        delete s.cid; delete s.order;
+      } else {
+        return null;
+      }
+    }
+    if (!s.items.length) return null;
+    s.answers = s.answers || {};
+    s.seen = s.seen || {};
+    if (typeof s.idx !== 'number' || s.idx < 0 || s.idx >= s.items.length) s.idx = 0;
+    s.mode = s.mode || 'chapter';
+    s.startedAt = s.startedAt || Date.now();
+    return s;
+  }
+  function saveStore(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch(e){}
+  }
+  function findChapter(cid){
+    for (var i=0;i<DATA.length;i++) for (var j=0;j<DATA[i].chapters.length;j++) {
+      if (DATA[i].chapters[j].id === cid) return {subject: DATA[i], chapter: DATA[i].chapters[j]};
+    }
+    return null;
+  }
+  function byNo(chapter, no){
+    for (var i=0;i<chapter.items.length;i++) if (chapter.items[i].no === no) return chapter.items[i];
+    return null;
+  }
+  function keyOf(it){ return it.cid + '#' + it.no; }
+  function qAt(st, i){
+    if (!st || !st.items) return null;
+    var it = st.items[i];
+    if (!it) return null;
+    var loc = findChapter(it.cid);
+    if (!loc) return null;
+    var q = byNo(loc.chapter, it.no);
+    if (!q) return null;
+    return {it: it, q: q, loc: loc};
+  }
+  function chapterStats(cid){
+    var s = store.stats[cid];
+    return s || {done: [], correct: []};
+  }
+  function fmtTime(sec){
+    var m = Math.floor(sec/60), s = sec % 60;
+    return m <= 0 ? s + ' 秒' : m + ' 分 ' + (s<10?'0':'') + s + ' 秒';
+  }
+
+  /* ---------------- 错题集数据 ---------------- */
+  function wrongKey(cid, no){ return cid + '#' + no; }
+  function isWrong(cid, no){ return !!store.wrong[wrongKey(cid, no)]; }
+  function addWrong(cid, no, picked, auto){
+    var k = wrongKey(cid, no);
+    var e = store.wrong[k];
+    if (!e) e = store.wrong[k] = {cid: cid, no: no, addedAt: Date.now(), times: 0};
+    if (auto) {
+      e.times = (e.times || 0) + 1;
+      e.picked = picked || '';
+      e.lastAt = Date.now();
+    }
+  }
+  function removeWrong(cid, no){ delete store.wrong[wrongKey(cid, no)]; }
+  function wrongCount(){ return Object.keys(store.wrong).length; }
+  function wrongItems(){
+    var out = [];
+    DATA.forEach(function(sub){
+      sub.chapters.forEach(function(ch){
+        ch.items.forEach(function(q){
+          if (isWrong(ch.id, q.no)) out.push({sub: sub, chapter: ch, q: q});
+        });
+      });
+    });
+    return out;
+  }
+  function recordStat(cid, no, correct, picked){
+    var st = store.stats[cid] || (store.stats[cid] = {done: [], correct: []});
+    if (st.done.indexOf(no) < 0) st.done.push(no);
+    if (correct) {
+      if (st.correct.indexOf(no) < 0) st.correct.push(no);
+    } else {
+      var i = st.correct.indexOf(no);
+      if (i >= 0) st.correct.splice(i, 1);
+      addWrong(cid, no, picked, true);
+    }
+  }
+
+  /* ---------------- 首页 ---------------- */
+  function renderHome(){
+    var totalQ = 0, chapters = 0;
+    DATA.forEach(function(s){ totalQ += s.total; chapters += s.chapters.length; });
+    var wc = wrongCount();
+    var html = '<section class="hero">' +
+      '<div class="eyebrow">学习通 · 三科题库</div>' +
+      '<h1>一题一题，<br><em>把期末复习刷透。</em></h1>' +
+      '<p class="lead">三科题库全部在内：<b>点选即判对错并显示解析，答完不会自动跳题，自己点「下一题」继续。</b></p>' +
+      '<div class="stats">' +
+        '<div><b>' + totalQ + '</b><small>总题数</small></div>' +
+        '<div><b>3</b><small>科目</small></div>' +
+        '<div><b>' + chapters + '</b><small>章节</small></div>' +
+      '</div>';
+    var cur = store.current;
+    if (cur && cur.items && cur.items.length) {
+      var c0 = qAt(cur, cur.idx) || qAt(cur, 0);
+      if (c0) {
+        var label = cur.mode === 'wrongset' ? '错题集重练' : (c0.loc.subject.name + ' · ' + c0.loc.chapter.name);
+        html += '<button class="resume" id="resumeBtn" type="button">' +
+          '<span class="resumeIcon">▶</span>' +
+          '<span class="resumeText"><b>继续上次练习</b><small>' + esc(label) +
+          ' · 第 ' + (cur.idx + 1) + ' / ' + cur.items.length + ' 题</small></span>' +
+          '<span class="resumeArrow">继续 →</span></button>';
+      }
+    }
+    html += '</section>' +
+      '<div class="sectionTitle">我的</div>' +
+      '<button class="wrongEntry" id="openWrongSet" type="button">' +
+        '<span class="subjIcon">★</span>' +
+        '<span class="subjText"><b>错题集</b><small>' + (wc ? '已收录 ' + wc + ' 题 · 点击查看和重练' : '答错的题自动收录，也可在题目右上角手动加入') + '</small></span>' +
+        '<span class="subjArrow">→</span></button>' +
+      '<div class="sectionTitle">选择科目</div>';
+    DATA.forEach(function(s, i){
+      var st = 0, cor = 0;
+      s.chapters.forEach(function(c){
+        var cs = chapterStats(c.id);
+        st += cs.done.length; cor += cs.correct.length;
+      });
+      var pct = st ? Math.round(cor / st * 100) : 0;
+      html += '<button class="subjCard' + (i === 0 ? ' primary' : '') + '" data-sid="' + s.id + '" type="button">' +
+        '<span class="subjIcon">' + esc(s.short.charAt(0)) + '</span>' +
+        '<span class="subjText"><b>' + esc(s.name) + '</b><small>' + s.total + ' 题 · ' + esc(s.desc) +
+        (st ? ' · 已做 ' + st + ' 题，正确率 ' + pct + '%' : '') + '</small></span>' +
+        '<span class="subjArrow">→</span></button>';
+    });
+    html += '<p class="hint">提示：单选题、判断题点选项后立即判分；多选题选好后点「确认答案」；填空题输入后点「确认」；简答与操作题可点「查看参考答案」自评。答完请自己点「下一题」，不会自动跳转。答错的题会自动进错题集，也可以点题目右上角「加入错题集」手动收藏。</p>' +
+      '<footer class="sitefoot">题目与答案整理自学习通作业 · 仅供自主复习</footer>';
+    app.innerHTML = html;
+    $('resumeBtn') && $('resumeBtn').addEventListener('click', function(){
+      state = store.current;
+      if (!state) { renderHome(); return; }
+      multiSel = {}; blankVals = {}; lastQuizKey = null;
+      renderQuiz();
+    });
+    $('openWrongSet').onclick = renderWrongSet;
+    app.querySelectorAll('[data-sid]').forEach(function(b){
+      b.addEventListener('click', function(){ renderSubject(b.dataset.sid); });
+    });
+  }
+
+  /* ---------------- 科目 / 章节 ---------------- */
+  function renderSubject(sid){
+    var subj = DATA.filter(function(s){ return s.id === sid; })[0];
+    if (!subj) return;
+    var html = '<div class="pageHead">' +
+      '<div class="eyebrow">' + esc(subj.short) + '</div>' +
+      '<h2>' + esc(subj.name) + '</h2>' +
+      '<p>共 ' + subj.total + ' 题，选择章节开始练习。</p></div><div class="chapList">';
+    subj.chapters.forEach(function(c, i){
+      var cs = chapterStats(c.id);
+      var done = cs.done.length, cor = cs.correct.length;
+      var pct = done ? Math.round(cor / done * 100) : 0;
+      html += '<button class="chapCard" data-cid="' + c.id + '" type="button">' +
+        '<span class="chapNo">' + (i + 1) + '</span>' +
+        '<span class="chapBody"><b>' + esc(c.name) + '</b><small>' + c.count + ' 题</small></span>' +
+        '<span class="chapMeta">' + (done ? '已做 ' + done + ' 题<br><b>正确率 ' + pct + '%</b>' : '未开始') + '</span>' +
+        '<span class="arrowRight">→</span></button>';
+    });
+    html += '</div><div class="bottombar"><div class="bottombar-inner"><button class="btn secondary" id="toHome" type="button">返回科目列表</button></div></div>';
+    app.innerHTML = html;
+    $('toHome').onclick = renderHome;
+    app.querySelectorAll('[data-cid]').forEach(function(b){
+      b.addEventListener('click', function(){ startChapter(b.dataset.cid); });
+    });
+    window.scrollTo(0,0);
+  }
+
+  /* ---------------- 练习会话 ---------------- */
+  function startChapter(cid){
+    var loc = findChapter(cid);
+    if (!loc) return;
+    var items = loc.chapter.items.map(function(q){ return {cid: cid, no: q.no}; });
+    startSession(items, 0, 'chapter');
+  }
+  function startSession(items, idx, mode){
+    state = {items: items.slice(), idx: idx || 0, answers: {}, seen: {}, startedAt: Date.now(), mode: mode || 'chapter'};
+    store.current = state;
+    saveStore();
+    multiSel = {}; blankVals = {}; lastQuizKey = null;
+    closeDrawer();
+    renderQuiz();
+  }
+
+  function updateProgressUI(){
+    var total = state.items.length;
+    var fill = $('progressFill');
+    if (fill) fill.style.width = Math.max(2, (state.idx + 1) / total * 100) + '%';
+    var pos = $('qPosition');
+    if (pos) pos.textContent = '第 ' + (state.idx + 1) + ' / ' + total + ' 题';
+  }
+
+  function answerQuestion(it, picked, correct){
+    var k = keyOf(it);
+    state.answers[k] = {picked: picked, correct: correct};
+    // 作答后收起填空题的提示面板（判分结果里已给出正确答案）
+    if (state.seen[k]) {
+      var c0 = findChapter(it.cid);
+      var q0 = c0 ? byNo(c0.chapter, it.no) : null;
+      if (q0 && q0.t === 'blank') delete state.seen[k];
+    }
+    if (correct) {
+      recordStat(it.cid, it.no, true, picked);
+      // 错题集重练中答对 → 自动移出错题集
+      if (state.mode === 'wrongset' && isWrong(it.cid, it.no)) {
+        removeWrong(it.cid, it.no);
+        state.answers[k].removed = true;
+      }
+    } else {
+      recordStat(it.cid, it.no, false, picked);
+    }
+    saveStore();
+    renderQuiz();
+  }
+
+  function renderQuiz(){
+    if (!state) { renderHome(); return; }
+    var cur = qAt(state, state.idx);
+    if (!cur) { state = null; store.current = null; saveStore(); renderHome(); return; }
+    var it = cur.it, q = cur.q, loc = cur.loc;
+    var chapter = loc.chapter, subj = loc.subject;
+    var no = it.no;
+    var k = keyOf(it);
+    var ans = state.answers[k];
+    var t = q.t;
+    var typeLabel = TYPE_LABEL[t] || '题目';
+    var isSubjType = (t === 'subjective' || t === 'case' || t === 'sql' || t === 'code');
+    var isHintType = isSubjType || t === 'blank';
+    var hintSeen = !!state.seen[k];
+    var marked = isWrong(it.cid, it.no);
+    var hintBtnHtml = isHintType
+      ? '<button class="hintBtn' + (hintSeen ? ' on' : '') + '" id="hintBtn" type="button" aria-pressed="' + (hintSeen ? 'true' : 'false') + '">' + (hintSeen ? '收起答案' : '提示') + '</button>'
+      : '';
+    var markBtnHtml = '<button class="markBtn' + (marked ? ' on' : '') + '" id="markBtn" type="button" aria-pressed="' + (marked ? 'true' : 'false') + '">' + (marked ? '★ 已加入' : '☆ 加入错题集') + '</button>';
+
+    var html = '<div class="quizbar">' +
+      '<div class="progressTrack"><i id="progressFill"></i></div>' +
+      '<div class="quizmeta"><span id="qPosition"></span><span>' + esc(subj.short) + ' · ' + esc(chapter.name) + '</span></div>' +
+      '</div><article class="card qcard" id="qcard">' +
+      '<div class="qcardHead"><span class="chip ' + (TYPE_CLASS[t] || '') + '">' + typeLabel + '</span>' +
+      '<span class="qheadRight"><span class="qcounter">原题号 ' + no + '</span>' + hintBtnHtml + markBtnHtml + '</span></div>' +
+      '<div class="qtext' + (t === 'single' || t === 'multiple' || t === 'judge' ? '' : ' longtext') + '">' + esc(q.q) + '</div>';
+    if (t === 'code' && q.code) {
+      html += '<pre class="codeblock">' + esc(q.code) + '</pre>';
+    }
+
+    if (t === 'single' || t === 'judge') {
+      html += '<div class="options">';
+      (q.o || []).forEach(function(o){
+        var letter = o[0], text = o[1];
+        var cls = 'option', mark = '';
+        if (ans) {
+          if (ans.picked === letter) {
+            cls += ans.correct ? ' correct' : ' wrong';
+            mark = ans.correct ? '✓' : '✕';
+          }
+          if (!ans.correct && letter === q.a) { cls += ' correct'; mark = '✓'; }
+          if (!ans.correct && letter !== q.a && letter !== ans.picked) cls += ' dim';
+        }
+        html += '<button class="' + cls + '" data-letter="' + esc(letter) + '"' + (ans ? ' disabled' : '') + ' type="button">' +
+          '<span class="bullet">' + esc(letter) + '</span><span class="label">' + esc(text) + '</span><span class="mark">' + mark + '</span></button>';
+      });
+      html += '</div>';
+      if (ans) {
+        if (ans.correct) {
+          html += '<div class="verdict ok"><span class="vIcon">✓</span><span>' + (ans.removed ? '回答正确，已从错题集移出' : '回答正确') + '</span></div>';
+        } else {
+          html += '<div class="verdict bad"><span class="vIcon">✕</span><span>答错了　你选了 <b>' + esc(ans.picked) + '</b>，正确答案是 <b>' + esc(q.a) + '</b></span></div>';
+        }
+        if (q.e) html += '<div class="explain"><div class="explainTitle">解析</div><p>' + esc(q.e) + '</p></div>';
+      }
+    } else if (t === 'multiple') {
+      var sel = multiSel[k] || [];
+      html += '<div class="options">';
+      (q.o || []).forEach(function(o){
+        var letter = o[0], text = o[1];
+        var cls = 'option', mark = '';
+        if (ans) {
+          var isAns = q.a.indexOf(letter) >= 0;
+          var picked = ans.picked.indexOf(letter) >= 0;
+          if (isAns) { cls += ' correct'; mark = '✓'; }
+          if (picked && !isAns) { cls += ' wrong'; mark = '✕'; }
+          if (!isAns && !picked) cls += ' dim';
+        } else if (sel.indexOf(letter) >= 0) {
+          cls += ' picked';
+        }
+        html += '<button class="' + cls + '" data-letter="' + esc(letter) + '"' + (ans ? ' disabled' : '') + ' type="button">' +
+          '<span class="bullet">' + esc(letter) + '</span><span class="label">' + esc(text) + '</span><span class="mark">' + mark + '</span></button>';
+      });
+      html += '</div>';
+      if (!ans) {
+        html += '<div class="actions" style="margin-top:14px"><button class="btn primary" id="submitMulti" type="button">确认答案</button></div>';
+      } else {
+        if (ans.correct) html += '<div class="verdict ok"><span class="vIcon">✓</span><span>' + (ans.removed ? '回答正确，已从错题集移出' : '回答正确') + '</span></div>';
+        else html += '<div class="verdict bad"><span class="vIcon">✕</span><span>答错了　你选了 <b>' + esc(ans.picked) + '</b>，正确答案是 <b>' + esc(q.a) + '</b></span></div>';
+        if (q.e) html += '<div class="explain"><div class="explainTitle">解析</div><p>' + esc(q.e) + '</p></div>';
+      }
+    } else if (t === 'blank') {
+      var groups = q.a || [];
+      var vals = ans ? ans.picked : (blankVals[k] || []);
+      html += '<div class="blanks">';
+      groups.forEach(function(g, i){
+        html += '<div class="blankRow"><label>第 ' + (i + 1) + ' 空</label>' +
+          '<input class="blankInput" data-idx="' + i + '" value="' + esc(vals[i] || '') + '"' + (ans ? ' disabled' : '') + ' placeholder="输入答案" autocomplete="off"></div>';
+      });
+      html += '</div>';
+      if (!ans) {
+        html += '<div class="actions" style="margin-top:14px"><button class="btn primary" id="submitBlank" type="button">确认答案</button></div>';
+      } else {
+        if (ans.correct) html += '<div class="verdict ok"><span class="vIcon">✓</span><span>' + (ans.removed ? '回答正确，已从错题集移出' : '回答正确') + '</span></div>';
+        else html += '<div class="verdict bad"><span class="vIcon">✕</span><span>答错了　正确答案：<b>' + esc(groups.map(function(g){ return g[0]; }).join(' / ')) + '</b></span></div>';
+        if (q.e) html += '<div class="explain"><div class="explainTitle">解析</div><p>' + esc(q.e) + '</p></div>';
+      }
+      if (hintSeen) {
+        html += '<div class="answerPanel blankHint"><div class="apTitle"><span></span>提示</div><div class="ansBody"><p>参考答案：<b>' +
+          esc(groups.map(function(g){ return g[0]; }).join(' / ')) + '</b></p></div></div>';
+      }
+    } else {
+      var seen = !!state.seen[k];
+      if (!seen) {
+        html += '<div class="selfNote">先在心里作答，再展开参考答案核对。</div>' +
+          '<div class="actions" style="margin-top:14px"><button class="btn primary" id="revealBtn" type="button">查看参考答案</button></div>';
+      } else {
+        html += '<div class="answerPanel"><div class="apTitle"><span></span>参考答案</div><div class="ansBody">' + (q.ans || '') + '</div></div>';
+      }
+    }
+
+    html += '</article><div class="bottombar"><div class="bottombar-inner">' +
+      '<button class="btn secondary small" id="prevBtn" type="button"' + (state.idx <= 0 ? ' disabled' : '') + '>← 上一题</button>' +
+      '<button class="btn primary" id="nextBtn" type="button">' + (state.idx === state.items.length - 1 ? '完成练习' : '下一题 →') + '</button>' +
+      '</div></div>';
+
+    var quizKey = it.cid + ':' + state.idx + ':' + no;
+    var sameQuestion = (quizKey === lastQuizKey);
+    var keepY = sameQuestion ? window.scrollY : 0;
+    app.innerHTML = html;
+    updateProgressUI();
+    lastQuizKey = quizKey;
+    window.scrollTo(0, keepY);
+    bindQuizEvents(q, t);
+  }
+
+  function bindQuizEvents(q, t){
+    var it = state.items[state.idx];
+    var k = keyOf(it);
+    if (t === 'single' || t === 'judge') {
+      app.querySelectorAll('.option').forEach(function(b){
+        b.addEventListener('click', function(){
+          if (state.answers[k]) return;
+          var picked = b.dataset.letter;
+          answerQuestion(it, picked, picked === q.a);
+        });
+      });
+    } else if (t === 'multiple') {
+      app.querySelectorAll('.option').forEach(function(b){
+        b.addEventListener('click', function(){
+          if (state.answers[k]) return;
+          var letter = b.dataset.letter;
+          var sel = multiSel[k] || (multiSel[k] = []);
+          var i = sel.indexOf(letter);
+          if (i >= 0) sel.splice(i,1); else sel.push(letter);
+          renderQuiz();
+        });
+      });
+      var sm = $('submitMulti');
+      if (sm) sm.onclick = function(){
+        var sel = (multiSel[k] || []).slice().sort().join('');
+        if (!sel) { alert('请先选择答案'); return; }
+        answerQuestion(it, sel, sel === q.a);
+      };
+    } else if (t === 'blank') {
+      var sb = $('submitBlank');
+      if (sb) sb.onclick = function(){
+        var inputs = app.querySelectorAll('.blankInput');
+        var vals = [];
+        inputs.forEach(function(inp){ vals.push(inp.value.trim()); });
+        if (vals.some(function(v){ return !v; })) { alert('请把每个空都填上'); return; }
+        var correct = (q.a || []).every(function(group, i){
+          return group.some(function(g){ return norm(g) === norm(vals[i]); });
+        });
+        answerQuestion(it, vals, correct);
+      };
+      var ins = app.querySelectorAll('.blankInput');
+      ins.forEach(function(inp){
+        inp.addEventListener('input', function(){
+          var arr = blankVals[k] || (blankVals[k] = []);
+          arr[Number(inp.dataset.idx)] = inp.value;
+        });
+        inp.addEventListener('keydown', function(e){
+          if (e.key === 'Enter') { e.preventDefault(); var b = $('submitBlank'); if (b) b.click(); }
+        });
+      });
+    } else {
+      function showAnswer(){
+        state.seen[k] = true;
+        saveStore(); renderQuiz();
+        var panel = document.querySelector('.answerPanel');
+        if (panel) setTimeout(function(){ panel.scrollIntoView({behavior:'smooth', block:'start'}); }, 60);
+      }
+      var rb = $('revealBtn');
+      if (rb) rb.onclick = showAnswer;
+    }
+    var hb = $('hintBtn');
+    if (hb) hb.onclick = function(){
+      if (state.seen[k]) {
+        delete state.seen[k];
+        saveStore(); renderQuiz();
+        window.scrollTo(0, 0);
+      } else {
+        state.seen[k] = true;
+        saveStore(); renderQuiz();
+        var panel = document.querySelector('.answerPanel');
+        if (panel) setTimeout(function(){ panel.scrollIntoView({behavior:'smooth', block:'start'}); }, 60);
+      }
+    };
+    var mb = $('markBtn');
+    if (mb) mb.onclick = function(){
+      if (isWrong(it.cid, it.no)) removeWrong(it.cid, it.no);
+      else addWrong(it.cid, it.no, '', false);
+      saveStore();
+      renderQuiz();
+    };
+    var pb = $('prevBtn'), nb = $('nextBtn');
+    if (pb) pb.onclick = function(){ goPrev(); };
+    if (nb) nb.onclick = function(){ goNext(); };
+  }
+  function norm(s){
+    return String(s).replace(/\s+/g,'').toLowerCase()
+      .replace(/[，,。．.；;：:、（）()《》"“”'‘’\-_—]/g,'');
+  }
+
+  function goPrev(){
+    if (state.idx > 0) {
+      state.idx--;
+      saveStore();
+      renderQuiz();
+    }
+  }
+  function goNext(){
+    if (state.idx < state.items.length - 1) {
+      state.idx++;
+      saveStore();
+      renderQuiz();
+      return;
+    }
+    renderResult();
+  }
+
+  /* ---------------- 答题卡 ---------------- */
+  function renderGrid(){
+    var grid = $('grid');
+    grid.innerHTML = state.items.map(function(it, i){
+      var c = qAt(state, i);
+      var cls = 'gcell';
+      if (i === state.idx) cls += ' current';
+      else if (c) {
+        var a = state.answers[keyOf(it)];
+        if (a) cls += a.correct ? ' ok' : ' bad';
+        else if (state.seen[keyOf(it)]) cls += ' seen';
+      }
+      var label = state.mode === 'wrongset' ? (i + 1) : it.no;
+      return '<button class="' + cls + '" data-i="' + i + '" data-no="' + it.no + '" type="button">' + label + '</button>';
+    }).join('');
+  }
+  function openDrawer(){ renderGrid(); drawer.classList.add('open'); scrim.classList.add('open'); drawer.setAttribute('aria-hidden','false'); }
+  function closeDrawer(){ drawer.classList.remove('open'); scrim.classList.remove('open'); drawer.setAttribute('aria-hidden','true'); }
+
+  /* ---------------- 结果页 ---------------- */
+  function renderResult(){
+    var infos = [];
+    state.items.forEach(function(it, i){
+      var c = qAt(state, i);
+      if (c) infos.push(c);
+    });
+    var answered = 0, correct = 0;
+    var wrongList = [];
+    infos.forEach(function(c){
+      var q = c.q;
+      var a = state.answers[keyOf(c.it)];
+      if (q.t !== 'subjective' && q.t !== 'case' && q.t !== 'sql' && q.t !== 'code' && a) {
+        answered++;
+        if (a.correct) correct++;
+        else wrongList.push({it: c.it, q: q, loc: c.loc, a: a});
+      }
+    });
+    var pct = answered ? Math.round(correct / answered * 100) : 0;
+    var dur = Math.max(0, Math.round((Date.now() - state.startedAt) / 1000));
+    var subSeen = 0;
+    state.items.forEach(function(it){ if (state.seen[keyOf(it)]) subSeen++; });
+
+    var cid0 = state.items[0] && state.items[0].cid;
+    var singleChapter = state.items.every(function(it){ return it.cid === cid0; });
+    var firstLoc = infos[0] ? infos[0].loc : null;
+    var isWrongMode = state.mode === 'wrongset' || !singleChapter;
+    var titleTop = isWrongMode ? '错题集重练' : (firstLoc ? (firstLoc.subject.name + ' · ' + firstLoc.chapter.name) : '练习');
+    var backLabel = isWrongMode ? '返回错题集' : '返回章节';
+
+    var html = '<div class="resultWrap"><div class="card resultCard">' +
+      '<div class="eyebrow">本轮完成 · ' + esc(titleTop) + '</div>' +
+      '<h2>' + (wrongList.length ? '错题再看一遍，就更稳了。' : '这一轮，全对。') + '</h2>' +
+      '<div class="bigScore">' + pct + '<small>%</small></div>' +
+      '<div class="scoreSub">已作答 ' + answered + ' 题 · 答对 ' + correct + ' 题 · 答错 ' + wrongList.length + ' 题</div>' +
+      '<div class="metrics">' +
+        '<div class="metric"><b>' + fmtTime(dur) + '</b><small>用时</small></div>' +
+        '<div class="metric"><b>' + (answered + subSeen) + ' / ' + state.items.length + '</b><small>完成题数</small></div>' +
+        '<div class="metric"><b>' + correct + ' 题</b><small>答对</small></div>' +
+      '</div>';
+    if (wrongList.length) {
+      html += '<div class="review"><div class="reviewTitle">错题回顾 · ' + wrongList.length + ' 道</div>';
+      wrongList.forEach(function(w){
+        var q = w.q, a = w.a;
+        var rightText = '';
+        if (q.o) {
+          rightText = q.a.split('').map(function(l){
+            var o = q.o.filter(function(x){ return x[0] === l; })[0];
+            return o ? l + '. ' + esc(o[1]) : l;
+          }).join('　');
+        } else if (q.t === 'blank') {
+          rightText = '正确答案：' + esc(q.a.map(function(g){ return g[0]; }).join(' / '));
+        }
+        html += '<details class="wrongItem"><summary><span class="badgeNum">' + q.no + '</span><span class="wrongStem">' + esc(q.q) + '</span><span class="chev">⌄</span></summary>' +
+          '<div class="wrongBody"><div class="yourPick">你的答案：<b>' + esc((a.picked || '').toString()) + '</b></div>' +
+          '<div class="optCorrect">' + rightText + '</div>' +
+          (q.e ? '<p class="expText">' + esc(q.e) + '</p>' : '') +
+          '</div></details>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="resultActions">' +
+      (wrongList.length ? '<button class="btn green" id="retryWrong" type="button">重练错题（' + wrongList.length + '）</button>' : '') +
+      '<button class="btn primary" id="retryAll" type="button">再练一遍</button>' +
+      '<button class="btn secondary" id="toWrongSet" type="button">查看错题集</button>' +
+      '<button class="btn secondary" id="backChapters" type="button">' + backLabel + '</button>' +
+      '</div></div></div>';
+    app.innerHTML = html;
+    window.scrollTo(0, 0);
+
+    var itemsCopy = state.items.slice();
+    var modeCopy = state.mode;
+    var wrongItemsCopy = wrongList.map(function(x){ return {cid: x.it.cid, no: x.it.no}; });
+    var subjId = firstLoc ? firstLoc.subject.id : null;
+
+    $('retryAll').onclick = function(){ startSession(itemsCopy, 0, modeCopy); };
+    $('backChapters').onclick = function(){
+      if (isWrongMode) renderWrongSet();
+      else if (subjId) renderSubject(subjId);
+      else renderHome();
+    };
+    $('toWrongSet').onclick = function(){ renderWrongSet(); };
+    if ($('retryWrong')) $('retryWrong').onclick = function(){
+      startSession(wrongItemsCopy, 0, 'wrongset');
+    };
+    // 本轮已结束：清除"继续上次练习"，避免回到已完成的题
+    store.current = null;
+    saveStore();
+  }
+
+  /* ---------------- 错题集页面 ---------------- */
+  function wrongBodyHtml(q, picked){
+    var out = '';
+    var pickedIsArray = Array.isArray(picked);
+    if (q.o && q.o.length) {
+      out += '<div class="wsOpts">';
+      q.o.forEach(function(o){
+        var letter = o[0], text = o[1];
+        var isAns = q.t === 'multiple' ? q.a.indexOf(letter) >= 0 : q.a === letter;
+        var isPick = picked && (pickedIsArray ? picked.indexOf(letter) >= 0 : String(picked).indexOf(letter) >= 0);
+        var cls = isAns ? ' wsCorrect' : (isPick ? ' wsWrong' : '');
+        out += '<div class="wsOpt' + cls + '"><b>' + esc(letter) + '.</b> ' + esc(text) +
+          (isAns ? ' <span class="wsTick">✓</span>' : (isPick ? ' <span class="wsCross">✕</span>' : '')) + '</div>';
+      });
+      out += '</div>';
+      out += '<div class="optCorrect">正确答案：' + esc(q.a) + '</div>';
+    } else if (q.t === 'blank') {
+      out += '<div class="optCorrect">正确答案：' + esc((q.a || []).map(function(g){ return g[0]; }).join(' / ')) + '</div>';
+    } else if (q.ans) {
+      out += '<div class="wsAns"><div class="apTitle"><span></span>参考答案</div><div class="ansBody">' + q.ans + '</div></div>';
+    }
+    if (q.e) out += '<p class="expText">' + esc(q.e) + '</p>';
+    return out;
+  }
+
+  function renderWrongSet(){
+    var items = wrongItems();
+    var html = '<div class="pageHead"><div class="eyebrow">我的</div><h2>错题集</h2>' +
+      '<p>' + (items.length ? '共 ' + items.length + ' 题。在错题集中重练时，答对会自动移出；也可以展开后手动移出。' : '还没有错题。答错的题会自动收录，也可以在题目右上角手动「加入错题集」。') + '</p></div>';
+    if (!items.length) {
+      html += '<div class="card emptyCard"><p>错题集是空的，去做几道题吧。</p><button class="btn primary" id="wsBack" type="button">去做题</button></div>';
+      app.innerHTML = html;
+      window.scrollTo(0, 0);
+      $('wsBack').onclick = renderHome;
+      return;
+    }
+    html += '<div class="wsTop"><button class="btn primary" id="wsPractice" type="button">全部重练（' + items.length + '）</button>' +
+      '<button class="btn secondary" id="wsClear" type="button">清空</button></div>';
+    var lastSub = null;
+    items.forEach(function(x){
+      if (x.sub.id !== lastSub) {
+        lastSub = x.sub.id;
+        html += '<div class="sectionTitle">' + esc(x.sub.name) + '</div>';
+      }
+      var k = wrongKey(x.chapter.id, x.q.no);
+      var w = store.wrong[k] || {};
+      var meta = esc(x.chapter.name) + ' · 原题号 ' + x.q.no + (w.times ? ' · 错 ' + w.times + ' 次' : ' · 手动加入');
+      var pickedShow = w.picked ? (Array.isArray(w.picked) ? w.picked.join(' / ') : String(w.picked)) : '';
+      html += '<details class="wrongItem wsItem">' +
+        '<summary><span class="badgeNum">' + x.q.no + '</span>' +
+        '<span class="wsMain"><span class="wsMeta">' + meta + '</span><span class="wrongStem">' + esc(x.q.q) + '</span></span>' +
+        '<span class="chev">⌄</span></summary>' +
+        '<div class="wrongBody">' +
+        (pickedShow ? '<div class="yourPick">上次错答：<b>' + esc(pickedShow) + '</b></div>' : '') +
+        wrongBodyHtml(x.q, pickedShow || (w.picked || '')) +
+        '<div class="wsBtns"><button class="miniBtn primary" data-redo="' + esc(k) + '" type="button">重做本题</button>' +
+        '<button class="miniBtn" data-rm="' + esc(k) + '" type="button">移出错题集</button></div>' +
+        '</div></details>';
+    });
+    html += '<div class="bottombar"><div class="bottombar-inner"><button class="btn secondary" id="wsBack2" type="button">返回首页</button></div></div>';
+    app.innerHTML = html;
+    window.scrollTo(0, 0);
+
+    $('wsPractice').onclick = function(){
+      var list = wrongItems().map(function(x){ return {cid: x.chapter.id, no: x.q.no}; });
+      if (list.length) startSession(list, 0, 'wrongset');
+    };
+    $('wsClear').onclick = function(){
+      if (window.confirm('确定清空错题集吗？')) {
+        store.wrong = {};
+        saveStore();
+        renderWrongSet();
+      }
+    };
+    $('wsBack2').onclick = renderHome;
+    app.querySelectorAll('[data-redo]').forEach(function(b){
+      b.addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        var p = b.dataset.redo.split('#');
+        startSession([{cid: p[0], no: Number(p[1])}], 0, 'wrongset');
+      });
+    });
+    app.querySelectorAll('[data-rm]').forEach(function(b){
+      b.addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        var p = b.dataset.rm.split('#');
+        removeWrong(p[0], Number(p[1]));
+        saveStore();
+        renderWrongSet();
+      });
+    });
+  }
+
+  /* ---------------- 全局事件 ---------------- */
+  $('brandBtn').addEventListener('click', function(){ renderHome(); });
+  $('openDrawer').addEventListener('click', openDrawer);
+  $('closeDrawer').addEventListener('click', closeDrawer);
+  scrim.addEventListener('click', closeDrawer);
+  $('grid').addEventListener('click', function(e){
+    var b = e.target.closest('[data-i]');
+    if (!b || !state) return;
+    var idx = Number(b.dataset.i);
+    if (!(idx >= 0 && idx < state.items.length)) return;
+    state.idx = idx; saveStore(); closeDrawer(); renderQuiz();
+  });
+
+  function setHeaderFor(quiz){
+    $('openDrawer').classList.toggle('hidden', !quiz);
+  }
+  // patch render functions to toggle header button
+  var _renderHome = renderHome, _renderSubject = renderSubject, _renderQuiz = renderQuiz, _renderResult = renderResult, _renderWrongSet = renderWrongSet;
+  renderHome = function(){ setHeaderFor(false); _renderHome(); };
+  renderSubject = function(sid){ setHeaderFor(false); _renderSubject(sid); };
+  renderQuiz = function(){ setHeaderFor(true); _renderQuiz(); };
+  renderResult = function(){ setHeaderFor(false); _renderResult(); };
+  renderWrongSet = function(){ setHeaderFor(false); _renderWrongSet(); };
+
+  renderHome();
+})();
+
+</script>
+</body>
+</html>
